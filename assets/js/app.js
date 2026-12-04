@@ -595,8 +595,6 @@ document.addEventListener('change',async e=>{if(e.target&&e.target.id==='syncExc
 $('#importFile').addEventListener('change',async e=>{try{if(e.target.files?.[0])await importBackupFile(e.target.files[0])}catch(err){showToast('Import failed: '+(err.message||'Invalid backup.'),true)}finally{e.target.value=''}});
 window.addEventListener('beforeunload',()=>{if(timerInterval)clearInterval(timerInterval)});
 (async()=>{try{db=await openDb();await seed();await mergeDuplicateProjects();await ensureTaskNumbers();await readTimer();if(runningTimer&&!runningTimer.pausedAt){const gap=Math.max(0,(Date.now()-new Date(runningTimer.segmentStartedAt).getTime())/1000);if(gap>8*60*60){runningTimer.recoveredGapSeconds=gap;await persistTimer();showToast('Recovered timer gap exceeds 8 hours. Review the duration before saving.');}}await render();await maybeEnrollProfile()}catch(e){$('#appContent').innerHTML='<section class="panel"><h2>Local storage unavailable</h2><p class="muted">'+esc(e.message||'The browser could not open IndexedDB.')+'</p><p class="muted">Try a supported browser or check company browser policies.</p></section>'}})();
-})();
-
 function dailyPlannerHtml(tasks,projects,timeLogs){
  const taskById=new Map(tasks.map(t=>[t.id,t])),projectById=new Map(projects.map(p=>[p.id,p]));
  const entries=timeLogs.filter(l=>!l.deletedAt).slice().sort((a,b)=>String(b.workDate||b.createdAt||b.startedAt||'').localeCompare(String(a.workDate||a.createdAt||a.startedAt||''))||String(b.createdAt||b.startedAt||'').localeCompare(String(a.createdAt||a.startedAt||'')));
@@ -608,4 +606,4 @@ function dailyPlannerHtml(tasks,projects,timeLogs){
   return '<article class="daily-planner-entry"><div class="daily-planner-date"><span class="daily-planner-date-dot"></span><span>'+esc(date)+'</span></div><button type="button" class="daily-planner-content" data-action="open-task" data-id="'+esc(task?.id||'')+'" '+(!task?'disabled':'')+'><div class="daily-planner-top"><span class="daily-planner-worktype">'+esc(l.workType||'Work')+'</span><span class="daily-planner-duration">'+esc(minsLabel(l.durationSeconds))+'</span></div><div class="daily-planner-description">'+(description?esc(description):'<span class="muted">No time-entry description</span>')+'</div><div class="daily-planner-task">'+esc(task?.taskNo||task?.ticketId||'')+(task?' · '+esc(task.title||'Untitled task'):' · Task unavailable')+'</div><div class="daily-planner-bottom"><span class="daily-planner-project">'+esc(project?.name||'No project')+'</span><span class="daily-planner-status '+statusClass+'">'+esc(status)+'</span></div></button></article>';
  }).join('')+'</div>'+ (entries.length>20?'<div class="daily-planner-more muted tiny">Showing the latest 20 of '+entries.length+' time entries.</div>':'');
 }
-
+})();

@@ -442,3 +442,24 @@ html[data-theme=light] .history-task-card .task-card-action:hover{background:#f1
 .sync-log-actions{display:flex;gap:7px;flex-wrap:wrap}
 .sync-logs-content{max-width:850px;margin:20px auto}
 @media(max-width:650px){.sync-preview{padding:12px}.sync-preview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sync-preview-head,.sync-preview-foot,.sync-log-card{align-items:stretch;flex-direction:column}.sync-preview-foot button{width:100%}.sync-log-actions>*{flex:1}.sync-preview-table{font-size:10px}}
+
+/* Dashboard daily planner */
+.daily-planner-list{display:grid;gap:0;margin-top:8px}
+.daily-planner-entry{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.daily-planner-entry:last-child{border-bottom:0}
+.daily-planner-date{display:flex;align-items:flex-start;gap:7px;padding-top:5px;color:var(--muted);font-size:11px;white-space:nowrap}
+.daily-planner-date-dot{width:7px;height:7px;flex:0 0 7px;margin-top:3px;border-radius:50%;background:var(--purple)}
+.daily-planner-content{width:100%;min-width:0;padding:11px 13px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
+.daily-planner-content:hover:not(:disabled){border-color:var(--purple);transform:translateY(-1px)}
+.daily-planner-content:disabled{cursor:default;opacity:.75}
+.daily-planner-top,.daily-planner-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.daily-planner-worktype{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.daily-planner-duration{font-size:11px;font-weight:700;color:var(--purple)}
+.daily-planner-description{margin:8px 0 5px;font-size:13px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.daily-planner-task{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.daily-planner-bottom{margin-top:10px}
+.daily-planner-project{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-planner-status{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;background:var(--surface);color:var(--muted)}
+.daily-planner-status.open{color:var(--blue)}.daily-planner-status.progress{color:var(--purple)}.daily-planner-status.testing{color:var(--amber)}.daily-planner-status.completed{color:var(--green)}.daily-planner-status.blocked{color:var(--red)}
+.daily-planner-more{padding:12px 0;text-align:center}
+@media(max-width:600px){.daily-planner-entry{grid-template-columns:1fr;gap:6px}.daily-planner-date{padding-left:4px}.daily-planner-content{padding:10px}}

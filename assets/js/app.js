@@ -169,7 +169,7 @@ function syncBuildPreview(rows,fileName,sheetName){
   const billable=syncNumber(value('Billable')),nonBillable=syncNumber(value('Non-Billable')),timeSpent=syncNumber(value('Time Spent'));
   const ticketNo=String(value('Ticket No.')??'').trim(),ticketSubject=String(value('Ticket Subject')??'').trim(),note=String(value('Note')??'').trim();
   const taskStatus=String(value('Task Status')??'').trim(),externalStatus=String(value('Timesheet Entry')??'').trim(),week=String(value('WeekOfMonth')??'').trim();
-  const hasWorkData=!!(date||projectName||ticketNo||ticketSubject||note||billable>0||nonBillable>0||timeSpent>0);
+  const hasWorkData=!!(date||ticketNo||ticketSubject||note||billable>0||nonBillable>0||timeSpent>0);
   if(!hasWorkData){emptyRows.push(i+1);continue}
   const rowErrors=[];
   if(!date)rowErrors.push('Invalid or missing Date');
@@ -276,7 +276,7 @@ async function syncInsertPreview(){
   const sheetKey=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
   if(existingSheetKeys.has(sheetKey)){skipped++;continue} existingSheetKeys.add(sheetKey);
   const summary=[row.ticketSubject,row.note].filter(Boolean).join(' · ');
-  const sheet={id:uid(),date:row.date,consultantId:row.assignee?.id||null,projectId:project.id,ticketId:row.ticketNo,description:row.ticketSubject||row.note||row.workType,billableHours:row.billable,nonBillableHours:row.nonBillable,totalHours:Math.round((row.billable+row.nonBillable)*100)/100,weekOfMonth:row.week||'',note:row.note||'',externalEntryStatus:row.externalStatus||'Not Started',assigneeId:row.assignee?.id||null,createdAt:stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow};
+  const sheet={id:uid(),date:row.date,consultantId:row.assignee?.id||null,projectId:project.id,ticketId:row.ticketNo,description:row.ticketSubject||row.note||row.workType,billableHours:row.billable,nonBillableHours:row.nonBillable,totalHours:Math.round((row.billable+row.nonBillable)*100)/100,weekOfMonth:row.week||'',note:row.note||'',externalEntryStatus:row.externalStatus,assigneeId:row.assignee?.id||null,createdAt:stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow};
   newSheets.push(sheet);
   const seconds=Math.round(row.timeSpent*3600);
   const log={id:uid(),taskId:task.id,workType:row.workType==='Internal'?'Other':row.workType,note:summary,method:'excel-import',workDate:row.date,startedAt:stamp,endedAt:null,durationSeconds:seconds,createdAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow,consultantId:row.assignee?.id||null};

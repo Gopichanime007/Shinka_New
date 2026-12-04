@@ -179,9 +179,9 @@ function syncBuildPreview(rows,fileName,sheetName){
   if(!Number.isFinite(timeSpent)||timeSpent<=0)rowErrors.push('Time Spent must be greater than zero');
   if(Number.isFinite(billable)&&Number.isFinite(nonBillable)&&Number.isFinite(timeSpent)&&Math.abs((billable+nonBillable)-timeSpent)>0.011)rowErrors.push('Time Spent must equal Billable + Non-Billable');
   if(!['Not Started','Pending','Filled',''].includes(externalStatus))rowErrors.push('Unknown Timesheet Entry value');
-  parsed.push({excelRow:i+1,date,consultant,projectName,billable,nonBillable,timeSpent,ticketNo,ticketSubject,week,note,taskStatus,externalStatus,errors:rowErrors});
+  parsed.push({excelRow:i+1,rawValues:row.slice(),date,consultant,projectName,billable,nonBillable,timeSpent,ticketNo,ticketSubject,week,note,taskStatus,externalStatus,errors:rowErrors});
  }
- return {fileName,sheetName,parsed,emptyRows,headerRow:headerRow+1,createdAt:now()};
+ return {fileName,sheetName,headers:rows[headerRow].slice(),parsed,emptyRows,headerRow:headerRow+1,createdAt:now()};
 }
 async function syncPreparePreview(file){
  if(!window.XLSX)throw new Error('Excel reader is not available. Refresh the app and try again.');
@@ -280,9 +280,9 @@ async function syncInsertPreview(){
   newSheets.push(sheet);
   const seconds=Math.round(row.timeSpent*3600);
   const log={id:uid(),taskId:task.id,workType:row.workType==='Internal'?'Other':row.workType,note:summary,method:'excel-import',workDate:row.date,startedAt:stamp,endedAt:null,durationSeconds:seconds,createdAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow,consultantId:row.assignee?.id||null};
-  newLogs.push(log);inserted++;
+  newLogs.push(log);newActivities.push({id:uid(),taskId:task.id,type:'time',title:'Time logged through Excel Sync',details:minsLabel(seconds)+' · '+log.workType+' · '+(summary||'Imported timesheet entry'),meta:{timeLogId:log.id,batchId,source:'excel-sync',sourceExcelRow:row.excelRow},occurredAt:stamp});inserted++;
  }
- const snapshot={batchId,fileName:p.fileName,sheetName:p.sheetName,createdAt:stamp,totalRows:p.parsed.length,insertedCount:inserted,duplicateCount:p.duplicates,skippedCount:skipped,originalRows:p.parsed.map(r=>({excelRow:r.excelRow,date:r.date,consultant:r.consultant,project:r.projectName,billable:r.billable,nonBillable:r.nonBillable,timeSpent:r.timeSpent,ticketNo:r.ticketNo,ticketSubject:r.ticketSubject,weekOfMonth:r.week,note:r.note,taskStatus:r.taskStatus,timesheetEntry:r.externalStatus,errors:r.errors,duplicate:!!r.duplicate})),insertedTaskIds:newTasks.map(t=>t.id),insertedTimeLogIds:newLogs.map(l=>l.id),insertedTimesheetIds:newSheets.map(t=>t.id)};
+ const snapshot={batchId,fileName:p.fileName,sheetName:p.sheetName,createdAt:stamp,totalRows:p.parsed.length,insertedCount:inserted,duplicateCount:p.duplicates,skippedCount:skipped,headers:p.headers,originalRows:p.parsed.map(r=>({excelRow:r.excelRow,rawValues:r.rawValues,date:r.date,consultant:r.consultant,project:r.projectName,billable:r.billable,nonBillable:r.nonBillable,timeSpent:r.timeSpent,ticketNo:r.ticketNo,ticketSubject:r.ticketSubject,weekOfMonth:r.week,note:r.note,taskStatus:r.taskStatus,timesheetEntry:r.externalStatus,errors:r.errors,duplicate:!!r.duplicate})),insertedTaskIds:newTasks.map(t=>t.id),insertedTimeLogIds:newLogs.map(l=>l.id),insertedTimesheetIds:newSheets.map(t=>t.id)};
  const tx=db.transaction(['tasks','timeLogs','timesheets','activities','settings'],'readwrite');
  for(const x of newTasks)tx.objectStore('tasks').put(x);
  for(const x of newLogs)tx.objectStore('timeLogs').put(x);

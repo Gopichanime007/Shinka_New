@@ -421,3 +421,24 @@ html[data-theme=light] .history-task-card .task-card-action:hover{background:#f1
 .sync-import-actions{display:flex;justify-content:center;margin:18px 0}
 .sync-import-actions button{min-width:150px}
 @media(max-width:560px){.sync-import-card,.sync-logs-empty{padding:24px 14px}.sync-data-tabs{flex-direction:column}}
+
+/* Excel sync preview, validation and audit */
+.sync-preview{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.sync-preview-head,.sync-preview-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sync-preview-head h3{margin:0 0 5px;font-size:15px}
+.sync-preview-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.sync-preview-metrics>div{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.sync-preview-metrics strong{font-size:19px}.sync-preview-metrics span{font-size:10px;color:var(--muted)}
+.sync-preview-table-wrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.sync-preview-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.sync-preview-table th,.sync-preview-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sync-preview-table th{position:sticky;top:0;background:var(--surface-2);z-index:1;color:var(--muted);font-size:10px}
+.sync-result{display:inline-block;max-width:280px;white-space:normal;line-height:1.4}
+.sync-result.error{color:var(--red)}.sync-result.warning{color:var(--orange)}.sync-result.success{color:var(--green)}
+.sync-preview-foot{margin-top:15px}
+.sync-log-list{display:grid;gap:10px;margin-top:20px}
+.sync-log-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sync-log-stats{margin-top:6px;color:var(--muted);font-size:11px}
+.sync-log-actions{display:flex;gap:7px;flex-wrap:wrap}
+.sync-logs-content{max-width:850px;margin:20px auto}
+@media(max-width:650px){.sync-preview{padding:12px}.sync-preview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sync-preview-head,.sync-preview-foot,.sync-log-card{align-items:stretch;flex-direction:column}.sync-preview-foot button{width:100%}.sync-log-actions>*{flex:1}.sync-preview-table{font-size:10px}}

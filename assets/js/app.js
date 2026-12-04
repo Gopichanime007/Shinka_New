@@ -173,7 +173,6 @@ function syncBuildPreview(rows,fileName,sheetName){
   if(!hasWorkData){emptyRows.push(i+1);continue}
   const rowErrors=[];
   if(!date)rowErrors.push('Invalid or missing Date');
-  if(!consultant)rowErrors.push('Consultant Name is required');
   if(!projectName)rowErrors.push('Project is required');
   if(!Number.isFinite(billable)||billable<0)rowErrors.push('Billable must be a non-negative number');
   if(!Number.isFinite(nonBillable)||nonBillable<0)rowErrors.push('Non-Billable must be a non-negative number');
@@ -206,6 +205,7 @@ async function syncPreparePreview(file){
   row.project=project;
   const category=project.category;
   row.workType=category==='Internal'?'Internal':category==='Development & Support'?(row.ticketNo?'Support':'Development'):category;
+  if(category!=='Internal'&&!row.consultant){row.errors.push('Consultant Name is required');continue}
   if(category!=='Internal'&&!['Completed','In Progress'].includes(row.taskStatus)){row.errors.push('Task Status must be Completed or In Progress');continue}
   if(category==='Internal')row.taskStatus='';
   if(row.workType==='Support'&&!row.ticketNo){row.errors.push('Ticket No. is required for Support work');continue}
@@ -254,8 +254,8 @@ async function syncInsertPreview(){
   const project=activeProjects.get(group.project.id);if(!project)throw new Error('Project changed after preview. Please preview the workbook again.');
   const match=tasks.find(t=>!t.deletedAt&&t.projectId===project.id&&((group.workType==='Support'&&t.type==='Support'&&norm(t.ticketId||t.externalTicketId)===norm(group.ticketNo))||(group.workType==='Development'&&t.type==='Development'&&!String(t.ticketId||t.externalTicketId||'').trim())||(group.workType==='Internal'&&t.type==='Other'&&(t.syncGroupKey===group.project.id+'|Internal'||norm(t.title)==='internal work'))));
   if(match){taskByGroup.set(group.project.id+'|'+group.workType+'|'+group.ticketNo,match);continue}
-  const id=uid(),taskNo=formatTaskNo(++maxNo,series),first=group.rows[0],status=first.taskStatus;
-  const codeStatus=status==='Completed'?'Pushed to Git':'In Local';
+  const id=uid(),taskNo=formatTaskNo(++maxNo,series),first=group.rows[0],status=group.workType==='Internal'?'Open':group.rows.every(r=>r.taskStatus==='Completed')?'Completed':'In Progress';
+  const codeStatus=group.workType==='Internal'?'Not Started':status==='Completed'?'Pushed to Git':'In Local';
   const task={id,taskNo,taskDate:first.date,ticketId:group.ticketNo,externalTicketId:group.ticketNo,title:group.title,description:group.project.name+' · '+group.workType,type:group.workType==='Support'?'Support':group.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:null,assignedBy:group.workType==='Internal'?(profile.name||''):'',status,codeStatus,releaseStage:status==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:group.project.id+'|'+group.workType,createdAt:stamp,updatedAt:stamp,completedAt:status==='Completed'?stamp:null,deletedAt:null};
   newTasks.push(task);taskByGroup.set(group.project.id+'|'+group.workType+'|'+group.ticketNo,task);
   newActivities.push({id:uid(),taskId:id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp});
@@ -269,8 +269,8 @@ async function syncInsertPreview(){
   if(!task){
    const group=p.taskGroups.find(g=>g.project.id===row.project.id&&g.workType===row.workType&&(g.workType!=='Support'||g.ticketNo===row.ticketNo));
    if(!group)throw new Error('Could not resolve task grouping for Excel row '+row.excelRow+'.');
-   task=tasks.find(t=>!t.deletedAt&&t.projectId===project.id&&((row.workType==='Support'&&norm(t.ticketId)===norm(row.ticketNo))||(row.workType!=='Support'&&t.syncGroupKey===row.project.id+'|'+row.workType)));
-   if(!task){task={id:uid(),taskNo:formatTaskNo(++maxNo,series),taskDate:row.date,ticketId:row.workType==='Support'?row.ticketNo:'',externalTicketId:row.workType==='Support'?row.ticketNo:'',title:group.title,description:project.name+' · '+row.workType,type:row.workType==='Support'?'Support':row.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:row.assignee?.id||null,assignedBy:row.workType==='Internal'?(profile.name||''):(row.assignee?.name||''),status:row.taskStatus,codeStatus:row.taskStatus==='Completed'?'Pushed to Git':'In Local',releaseStage:row.taskStatus==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:row.project.id+'|'+row.workType,createdAt:stamp,updatedAt:stamp,completedAt:row.taskStatus==='Completed'?stamp:null,deletedAt:null};newTasks.push(task);newActivities.push({id:uid(),taskId:task.id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp})}
+   task=tasks.find(t=>!t.deletedAt&&t.projectId===project.id&&((row.workType==='Support'&&t.type==='Support'&&norm(t.ticketId||t.externalTicketId)===norm(row.ticketNo))||(row.workType==='Development'&&t.type==='Development'&&!String(t.ticketId||t.externalTicketId||'').trim())||(row.workType==='Internal'&&t.type==='Other'&&(t.syncGroupKey===row.project.id+'|Internal'||norm(t.title)==='internal work'))));
+   if(!task){task={id:uid(),taskNo:formatTaskNo(++maxNo,series),taskDate:row.date,ticketId:row.workType==='Support'?row.ticketNo:'',externalTicketId:row.workType==='Support'?row.ticketNo:'',title:group.title,description:project.name+' · '+row.workType,type:row.workType==='Support'?'Support':row.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:null,assignedBy:row.workType==='Internal'?(profile.name||''):'',status:row.workType==='Internal'?'Open':row.taskStatus,codeStatus:row.workType==='Internal'?'Not Started':row.taskStatus==='Completed'?'Pushed to Git':'In Local',releaseStage:row.workType==='Internal'?'Development':row.taskStatus==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:row.project.id+'|'+row.workType,createdAt:stamp,updatedAt:stamp,completedAt:row.workType!=='Internal'&&row.taskStatus==='Completed'?stamp:null,deletedAt:null};newTasks.push(task);newActivities.push({id:uid(),taskId:task.id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp})}
    taskByGroup.set(groupKey,task);
   }
   const sheetKey=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');

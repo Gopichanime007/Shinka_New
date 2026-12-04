@@ -169,8 +169,8 @@ function syncBuildPreview(rows,fileName,sheetName){
   const billable=syncNumber(value('Billable')),nonBillable=syncNumber(value('Non-Billable')),timeSpent=syncNumber(value('Time Spent'));
   const ticketNo=String(value('Ticket No.')??'').trim(),ticketSubject=String(value('Ticket Subject')??'').trim(),note=String(value('Note')??'').trim();
   const taskStatus=String(value('Task Status')??'').trim(),externalStatus=String(value('Timesheet Entry')??'').trim(),week=String(value('WeekOfMonth')??'').trim();
-  if(!date&&!consultant&&!projectName&&!Number.isFinite(timeSpent||0)&&!ticketNo&&!ticketSubject&&!note) {emptyRows.push(i+1);continue}
-  if(!date&&!consultant&&!projectName&&!ticketNo&&!ticketSubject&&!note&&(value('Billable')===''||value('Non-Billable')===''||value('Time Spent')==='')){emptyRows.push(i+1);continue}
+  const hasWorkData=!!(date||consultant||projectName||ticketNo||ticketSubject||note||String(value('Billable')??'').trim()||String(value('Non-Billable')??'').trim()||String(value('Time Spent')??'').trim()&&!/^#(NUM|VALUE|N\/A|REF)!?$/i.test(String(value('Time Spent')).trim()));
+  if(!hasWorkData){emptyRows.push(i+1);continue}
   const rowErrors=[];
   if(!date)rowErrors.push('Invalid or missing Date');
   if(!consultant)rowErrors.push('Consultant Name is required');
@@ -179,7 +179,6 @@ function syncBuildPreview(rows,fileName,sheetName){
   if(!Number.isFinite(nonBillable)||nonBillable<0)rowErrors.push('Non-Billable must be a non-negative number');
   if(!Number.isFinite(timeSpent)||timeSpent<=0)rowErrors.push('Time Spent must be greater than zero');
   if(Number.isFinite(billable)&&Number.isFinite(nonBillable)&&Number.isFinite(timeSpent)&&Math.abs((billable+nonBillable)-timeSpent)>0.011)rowErrors.push('Time Spent must equal Billable + Non-Billable');
-  if(!['Completed','In Progress'].includes(taskStatus))rowErrors.push('Task Status must be Completed or In Progress');
   if(!['Not Started','Pending','Filled',''].includes(externalStatus))rowErrors.push('Unknown Timesheet Entry value');
   parsed.push({excelRow:i+1,date,consultant,projectName,billable,nonBillable,timeSpent,ticketNo,ticketSubject,week,note,taskStatus,externalStatus,errors:rowErrors});
  }
@@ -197,7 +196,7 @@ async function syncPreparePreview(file){
  const settingsMap=Object.fromEntries(settingsList.map(x=>[x.key,x.value]));
  const projectByName=new Map(projects.map(p=>[norm(p.name),p]));
  const assigneeByName=new Map(assignees.filter(a=>a.active!==false).map(a=>[norm(a.name),a]));
- const seen=new Set(),existingKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId,t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
+ const seen=new Set(),existingKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId||'internal',t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
  const taskGroups=new Map();let valid=0,duplicates=0;
  for(const row of parsed.parsed){
   if(row.errors.length){continue}
@@ -207,6 +206,8 @@ async function syncPreparePreview(file){
   row.project=project;
   const category=project.category;
   row.workType=category==='Internal'?'Internal':category==='Development & Support'?(row.ticketNo?'Support':'Development'):category;
+  if(category!=='Internal'&&!['Completed','In Progress'].includes(row.taskStatus)){row.errors.push('Task Status must be Completed or In Progress');continue}
+  if(category==='Internal')row.taskStatus='';
   if(row.workType==='Support'&&!row.ticketNo){row.errors.push('Ticket No. is required for Support work');continue}
   if(category!=='Internal'){
    const assignee=assigneeByName.get(norm(row.consultant));
@@ -216,7 +217,7 @@ async function syncPreparePreview(file){
    const profile=settingsMap.profile||{};
    row.internalOwner=profile.name||'';
   }
-  const key=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject),row.billable.toFixed(2),row.nonBillable.toFixed(2),norm(row.note)].join('|');
+  const key=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
   row.duplicateKey=key;
   if(existingKeys.has(key)||seen.has(key)){row.duplicate=true;duplicates++;continue}
   seen.add(key);
@@ -251,11 +252,11 @@ async function syncInsertPreview(){
  const taskRowsByGroup=new Map();
  for(const group of p.taskGroups){
   const project=activeProjects.get(group.project.id);if(!project)throw new Error('Project changed after preview. Please preview the workbook again.');
-  const match=tasks.find(t=>!t.deletedAt&&t.projectId===project.id&&((group.workType==='Support'&&norm(t.ticketId)===norm(group.ticketNo))||(group.workType!=='Support'&&t.syncGroupKey===group.project.id+'|'+group.workType)));
+  const match=tasks.find(t=>!t.deletedAt&&t.projectId===project.id&&((group.workType==='Support'&&t.type==='Support'&&norm(t.ticketId||t.externalTicketId)===norm(group.ticketNo))||(group.workType==='Development'&&t.type==='Development'&&!String(t.ticketId||t.externalTicketId||'').trim())||(group.workType==='Internal'&&t.type==='Other'&&(t.syncGroupKey===group.project.id+'|Internal'||norm(t.title)==='internal work'))));
   if(match){taskByGroup.set(group.project.id+'|'+group.workType+'|'+group.ticketNo,match);continue}
   const id=uid(),taskNo=formatTaskNo(++maxNo,series),first=group.rows[0],status=first.taskStatus;
   const codeStatus=status==='Completed'?'Pushed to Git':'In Local';
-  const task={id,taskNo,taskDate:first.date,ticketId:group.ticketNo,externalTicketId:group.ticketNo,title:group.title,description:group.project.name+' · '+group.workType,type:group.workType==='Support'?'Support':group.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:first.assignee?.id||null,assignedBy:group.workType==='Internal'?(profile.name||''):(first.assignee?.name||''),status,codeStatus,releaseStage:status==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:group.project.id+'|'+group.workType,createdAt:stamp,updatedAt:stamp,completedAt:status==='Completed'?stamp:null,deletedAt:null};
+  const task={id,taskNo,taskDate:first.date,ticketId:group.ticketNo,externalTicketId:group.ticketNo,title:group.title,description:group.project.name+' · '+group.workType,type:group.workType==='Support'?'Support':group.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:null,assignedBy:group.workType==='Internal'?(profile.name||''):'',status,codeStatus,releaseStage:status==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:group.project.id+'|'+group.workType,createdAt:stamp,updatedAt:stamp,completedAt:status==='Completed'?stamp:null,deletedAt:null};
   newTasks.push(task);taskByGroup.set(group.project.id+'|'+group.workType+'|'+group.ticketNo,task);
   newActivities.push({id:uid(),taskId:id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp});
  }
@@ -272,7 +273,7 @@ async function syncInsertPreview(){
    if(!task){task={id:uid(),taskNo:formatTaskNo(++maxNo,series),taskDate:row.date,ticketId:row.workType==='Support'?row.ticketNo:'',externalTicketId:row.workType==='Support'?row.ticketNo:'',title:group.title,description:project.name+' · '+row.workType,type:row.workType==='Support'?'Support':row.workType==='Development'?'Development':'Other',projectId:project.id,priority:'Medium',assigneeId:row.assignee?.id||null,assignedBy:row.workType==='Internal'?(profile.name||''):(row.assignee?.name||''),status:row.taskStatus,codeStatus:row.taskStatus==='Completed'?'Pushed to Git':'In Local',releaseStage:row.taskStatus==='Completed'?'Production Deployed':'Development',instanceStatus:'',workProgress:'',notes:'Created through Excel Sync '+batchId,syncGroupKey:row.project.id+'|'+row.workType,createdAt:stamp,updatedAt:stamp,completedAt:row.taskStatus==='Completed'?stamp:null,deletedAt:null};newTasks.push(task);newActivities.push({id:uid(),taskId:task.id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp})}
    taskByGroup.set(groupKey,task);
   }
-  const sheetKey=[row.date,row.assignee?.id||'',project.id,norm(row.ticketNo),norm(row.ticketSubject),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
+  const sheetKey=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
   if(existingSheetKeys.has(sheetKey)){skipped++;continue} existingSheetKeys.add(sheetKey);
   const summary=[row.ticketSubject,row.note].filter(Boolean).join(' · ');
   const sheet={id:uid(),date:row.date,consultantId:row.assignee?.id||null,projectId:project.id,ticketId:row.ticketNo,description:row.ticketSubject||row.note||row.workType,billableHours:row.billable,nonBillableHours:row.nonBillable,totalHours:Math.round((row.billable+row.nonBillable)*100)/100,weekOfMonth:row.week||'',note:row.note||'',externalEntryStatus:row.externalStatus||'Not Started',assigneeId:row.assignee?.id||null,createdAt:stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow};

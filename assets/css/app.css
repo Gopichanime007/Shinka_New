@@ -397,3 +397,11 @@ html[data-theme=light] .history-task-card .task-card-action:hover{background:#f1
 .reminder-check input{width:17px;height:17px;accent-color:var(--purple)}
 .reminder-form .actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
 @media(max-width:650px){.reminder-section{padding:14px}.reminder-controls{align-items:stretch;gap:12px}.reminder-controls>label:not(.reminder-check){flex:1 1 145px}.reminder-form .actions>*{flex:1 1 100%}}
+
+/* Project categories and exact assignee-name copying */
+.project-category-line{margin-top:7px}
+.project-category{display:inline-flex;align-items:center;font-size:11px}
+.assignee-name-cell{display:flex;align-items:center;gap:7px;min-width:0}
+.copy-assignee-button{display:inline-grid;place-items:center;flex:0 0 auto;width:27px;height:27px;padding:4px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted)}
+.copy-assignee-button:hover{border-color:var(--line);background:var(--panel2);color:var(--purple);transform:none}
+.copy-assignee-button .shinka-icon{width:14px;height:14px}

@@ -599,11 +599,19 @@ function dailyPlannerHtml(tasks,projects,timeLogs){
  const taskById=new Map(tasks.map(t=>[t.id,t])),projectById=new Map(projects.map(p=>[p.id,p]));
  const entries=timeLogs.filter(l=>!l.deletedAt).slice().sort((a,b)=>String(b.workDate||b.createdAt||b.startedAt||'').localeCompare(String(a.workDate||a.createdAt||a.startedAt||''))||String(b.createdAt||b.startedAt||'').localeCompare(String(a.createdAt||a.startedAt||'')));
  if(!entries.length)return empty('No time entries yet','Your saved time entries will appear here, newest first.','<button class="primary" data-page="tracker">＋ Add time entry</button>');
- return '<div class="daily-planner-list">'+entries.slice(0,20).map(l=>{
-  const task=taskById.get(l.taskId),project=task?projectById.get(task.projectId):null;
-  const date=workDateLabel(l.workDate||localDateKey(l.startedAt)),description=String(l.note||'').trim();
-  const status=task?.status||'Task unavailable',statusClass=({'Open':'open','In Progress':'progress','Testing':'testing','Completed':'completed','Blocked':'blocked'})[status]||'unknown';
-  return '<article class="daily-planner-entry"><div class="daily-planner-date"><span class="daily-planner-date-dot"></span><span>'+esc(date)+'</span></div><button type="button" class="daily-planner-content" data-action="open-task" data-id="'+esc(task?.id||'')+'" '+(!task?'disabled':'')+'><div class="daily-planner-top"><span class="daily-planner-worktype">'+esc(l.workType||'Work')+'</span><span class="daily-planner-duration">'+esc(minsLabel(l.durationSeconds))+'</span></div><div class="daily-planner-description">'+(description?esc(description):'<span class="muted">No time-entry description</span>')+'</div><div class="daily-planner-task">'+esc(task?.taskNo||task?.ticketId||'')+(task?' · '+esc(task.title||'Untitled task'):' · Task unavailable')+'</div><div class="daily-planner-bottom"><span class="daily-planner-project">'+esc(project?.name||'No project')+'</span><span class="daily-planner-status '+statusClass+'">'+esc(status)+'</span></div></button></article>';
- }).join('')+'</div>'+ (entries.length>20?'<div class="daily-planner-more muted tiny">Showing the latest 20 of '+entries.length+' time entries.</div>':'');
+ const groups=new Map();
+ for(const log of entries.slice(0,20)){const key=log.workDate||localDateKey(log.startedAt||log.createdAt||now());if(!groups.has(key))groups.set(key,[]);groups.get(key).push(log)}
+ const sections=Array.from(groups.entries()).map(([key,logs])=>{
+  const total=logs.reduce((sum,l)=>sum+Math.max(0,Number(l.durationSeconds)||0),0);
+  const dayLabel=workDateLabel(key);
+  return '<section class="daily-planner-day"><header class="daily-planner-day-head"><div class="daily-planner-day-title"><span class="daily-planner-day-marker"></span><strong>'+esc(dayLabel)+'</strong><span class="daily-planner-day-count">'+logs.length+' '+(logs.length===1?'entry':'entries')+'</span></div><span class="daily-planner-day-total">'+esc(minsLabel(total))+' total</span></header><div class="daily-planner-day-entries">'+logs.map(l=>{
+   const task=taskById.get(l.taskId),project=task?projectById.get(task.projectId):null;
+   const description=String(l.note||'').trim(),status=task?.status||'Task unavailable';
+   const statusClass=({'Open':'open','In Progress':'progress','Testing':'testing','Completed':'completed','Blocked':'blocked'})[status]||'unknown';
+   const identity=[task?.taskNo||task?.ticketId,task?.ticketId&&task?.taskNo&&task.ticketId!==task.taskNo?'Ticket '+task.ticketId:''].filter(Boolean).join(' · ');
+   return '<button type="button" class="daily-planner-row" data-action="open-task" data-id="'+esc(task?.id||'')+'" '+(!task?'disabled':'')+'><span class="daily-planner-row-marker"></span><span class="daily-planner-row-main"><span class="daily-planner-row-heading"><strong>'+esc(task?.title||'Task unavailable')+'</strong><span class="daily-planner-duration">'+esc(minsLabel(l.durationSeconds))+'</span></span><span class="daily-planner-row-description">'+(description?esc(description):'<span class="muted">No time-entry description</span>')+'</span><span class="daily-planner-row-meta">'+(identity?'<span>'+esc(identity)+'</span>':'')+'<span>'+esc(project?.name||'No project')+'</span><span class="daily-planner-worktype">'+esc(l.workType||'Work')+'</span></span></span><span class="daily-planner-status '+statusClass+'">'+esc(status)+'</span></button>';
+  }).join('')+'</div></section>';
+ }).join('');
+ return '<div class="daily-planner-list">'+sections+'</div>'+(entries.length>20?'<div class="daily-planner-more muted tiny">Showing the latest 20 of '+entries.length+' time entries.</div>':'');
 }
 })();

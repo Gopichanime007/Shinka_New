@@ -22,8 +22,8 @@ function render({tasks=[],projects=[],timeLogs=[],dailyPlans=[],today,ai=null}){
  const score=t=>{
   const dueAge=t.dueDate?age(t.dueDate):null;
   const dueScore=dueAge===null?0:dueAge>=0?50+Math.min(dueAge,30):Math.max(0,20+dueAge);
-  const lastDate=last.get(t.id)?logDate(last.get(t.id)):(t.updatedAt||t.createdAt||'');
-  const stale=age(lastDate)>=4?8:0;
+  const lastDate=last.get(t.id)?logDate(last.get(t.id)):(t.taskDate||t.createdAt||'');
+  const stale=age(lastDate)>1?8:0;
   return (rank[t.priority]||0)*20+dueScore+(t.status==='In Progress'?12:0)+stale;
  };
  const manual=plans.map(p=>activeById.get(p.taskId)).filter(Boolean);

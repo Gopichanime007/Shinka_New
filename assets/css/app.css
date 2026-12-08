@@ -507,3 +507,41 @@ input:focus,select:focus,textarea:focus,button:focus-visible,[tabindex]:focus-vi
 .metric-icon,.planner-reason,.theme-preview-chip,.history-task-card .task-card-number,.history-task-card .task-card-project{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
 .history-task-card .status-label-code,.history-task-card .task-status-item.status-label-code{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-border)}
 button:hover{border-color:var(--accent-border)}
+
+
+/* Shinka theme system: all accent surfaces share the selected color. */
+:root{
+ --accent:var(--purple);
+ --accent-text:var(--accent);
+ --accent-hover:var(--accent);
+ --accent-soft:rgba(var(--accent-rgb),.14);
+ --accent-border:rgba(var(--accent-rgb),.48);
+}
+button.primary,.btn-primary{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-contrast)!important}
+.nav button.active,.subtabs button.selected,.tracker-tab[aria-selected="true"]{background:var(--accent-soft)!important;border-color:var(--accent-border)!important;color:var(--accent-text)!important}
+.settings-tab.selected{background:var(--accent-soft)!important;border-color:var(--accent-border)!important;color:var(--accent-text)!important}
+.settings-tab.selected strong,.settings-tab.selected span{color:var(--accent-text)!important}
+.settings-tab:hover{border-color:var(--accent-border)!important}
+.settings-nav,.settings-content,.setting-card{color:var(--text)}
+.setting-card h3,.theme-live-preview>span:first-child{color:var(--text)}
+.setting-card p,.setting-card .muted,.theme-color-swatch small,.theme-hex-field small{color:var(--muted)!important}
+.theme-color-swatch{color:var(--text)!important}
+.theme-color-swatch.selected{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-border)!important;background:var(--accent-soft)!important}
+.theme-color-swatch.selected small{color:var(--accent-text)!important;font-weight:800}
+.theme-preview-chip,.metric-icon,.planner-reason,.task-card-number,.task-card-project,.task-summary-hint,.task-id,.eyebrow,.task-open-link:hover,.task-picker-trigger-icon,.task-compact-progress h4,.task-compact-logs h4,.task-expand-column h4{color:var(--accent-text)!important}
+.theme-preview-chip,.metric-icon,.planner-reason,.task-card-number,.task-card-project{background:var(--accent-soft)!important;border-color:var(--accent-border)!important}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus,.history-filter-panel select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)!important}
+.task-row:hover,.metric:hover{border-color:var(--accent-border)}
+.task-row:hover .task-id,.task-summary-trigger:hover .task-summary-hint{color:var(--accent-text)}
+.tracking-toggle summary:after,.event-dot{color:var(--accent-text)}
+.event-dot{background:var(--accent-soft);border-color:var(--accent-border)}
+.notice{background:var(--accent-soft);border-color:var(--accent-border);color:var(--text)}
+.history-group-toggle[aria-expanded=true],.task-card-action.task-card-log,.task-card-action.task-card-activity[aria-expanded=true],.time-log-method{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-text)}
+.history-task-card .status-label-code,.history-task-card .task-status-item.status-label-code{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-text)}
+.planner-task-focus{border-color:var(--accent-border);background:linear-gradient(110deg,var(--accent-soft),var(--surface-2) 55%)}
+.planner-task-title:hover,.planner-task-actions button:hover{color:var(--accent-text);border-color:var(--accent-border)}
+.daily-planner-status.progress{color:var(--accent-text)}
+.sheet-table th{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-border)}
+.sheet-table input:focus,.sheet-table select:focus{outline-color:var(--accent);border-color:var(--accent)}
+html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs button.selected,html[data-theme="system"] .nav button.active,html[data-theme="system"] .subtabs button.selected{color:var(--accent-text)}
+@media(max-width:560px){.theme-color-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}

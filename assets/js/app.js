@@ -30,7 +30,37 @@ const norm=v=>String(v||'').trim().toLowerCase();
 function statusLabel(kind,style){const labels={professional:{work:'Work Status',priority:'Priority',code:'Code Status',record:'Record'},playful:{work:'Mission Control',priority:'Spice Level',code:'Code-o-meter',record:'Fate of Record'},sarcastic:{work:'Who’s driving this circus?',priority:'Panic Potential',code:'Code: vibes or reality?',record:'Still alive?'}};return (labels[style]||labels.professional)[kind]+':';}
 function statusValueLabel(kind,value,style,taskId=''){const raw=String(value??'');if(!raw||style==='professional')return raw;const key=norm(raw);const phrases={playful:{work:{open:['Freshly spawned','Waiting in the wings','At the starting line','Ready when you are','Plot begins here'],'in progress':['In the zone','Making moves','Under construction','Boss fight active','Cooking up a fix'],testing:['Quality-control quest','On the test track','Proof in progress','Bug safari','Trial by checklist'],completed:['Quest conquered','Wrapped with a bow','Victory lap','Shipped and celebrated','One for the books'],blocked:['Hit a road bump','Paused by the universe','Boss door locked','Waiting for a key','Stuck in the side quest']},priority:{low:['Chill mode','Tiny ripple','No rush vibes','Back-burner energy','Easy does it'],medium:['Steady simmer','Worth a peek','Middle-lane alert','Keep it warm','Eyes on it'],high:['Spicy situation','Heat is rising','Priority rocket','Big energy','Handle with care'],critical:['Code red confetti','Maximum spice','All hands on deck','Dragon-level urgent','Drop everything']},code:{'not started':['Blank canvas','Code nest unopened','Still a thought','Zero lines, big dreams','Engine not started'],'in local':['Cooking locally','Workbench magic','Local legend','Code in the kitchen','Building in the lab'],'pushed to git':['Up in the cloud','Pushed and proud','Git it done','Code has left the nest','Safely on the branch']}},sarcastic:{work:{open:['Still waiting for a personality','A task-shaped promise','Hasn’t left the sofa','Potentially productive','The beginning of the saga'],'in progress':['Look busy, ship later','Progress-ish','At least it’s moving','Tabs are multiplying','Work is allegedly happening'],testing:['Pray to the test gods','Let’s find the bugs','Trust, but verify','QA has entered the chat','Fingers crossed mode'],completed:['Against all odds, done','Well, look at that','Miracle: delivered','Finally off the list','Someone alert the historians'],blocked:['Staring at the wall','Waiting on a miracle','Blocked by reality','Not our finest hour','Held hostage by dependencies']},priority:{low:['The world can wait','Barely a blip','Not today, thanks','Low drama zone','When the stars align'],medium:['Mildly concerning','A gentle nudge','Could be worse','Keep one eye open','Not panic. Yet.'],high:['Well, that escalated','Panic with purpose','Drop the coffee','Red flag parade','This needs attention'],critical:['Everything is on fire','Panic responsibly','The boss music starts','Emergency confetti','Abandon the snacks']},code:{'not started':['Code? What code?','A dream in progress','Keyboard untouched','Still in imagination','The repo is lonely'],'in local':['Works on my machine','Local heroics','Not escaped yet','Laptop-bound legend','It lives here. For now.'],'pushed to git':['Pushed. Don’t jinx it','Git happened','Out of my hands now','Commitment issues resolved','The remote knows']}}};const pool=phrases[style]?.[kind]?.[key];if(!pool)return raw;let hash=0;const seed=String(taskId)+'|'+kind+'|'+key;for(let i=0;i<seed.length;i++)hash=((hash*31)+seed.charCodeAt(i))>>>0;return pool[hash%pool.length];}
 const pill=(v,cls)=>'<span class="pill '+(cls||'p-'+norm(v).replaceAll(' ','-'))+'">'+esc(v)+'</span>';
-function applyTheme(theme,color='#a78bfa'){const allowed=['system','light','dark'],root=document.documentElement;root.dataset.theme=allowed.includes(theme)?theme:'system';const hex=/^#[0-9a-fA-F]{6}$/.test(String(color))?String(color).toLowerCase():'#a78bfa';const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16),luminance=(0.2126*r+0.7152*g+0.0722*b)/255;root.style.setProperty('--purple',hex);root.style.setProperty('--accent',hex);root.style.setProperty('--accent-rgb',r+', '+g+', '+b);root.style.setProperty('--accent-contrast',luminance>0.62?'#171321':'#ffffff');root.style.setProperty('--accent-soft','rgba('+r+', '+g+', '+b+', .14)');root.style.setProperty('--accent-border','rgba('+r+', '+g+', '+b+', .48)');root.style.setProperty('--accent-rgb',r+', '+g+', '+b);}
+function applyTheme(theme,color='#a78bfa'){
+ const allowed=['system','light','dark'],root=document.documentElement;
+ root.dataset.theme=allowed.includes(theme)?theme:'system';
+ const hex=/^#[0-9a-fA-F]{6}$/.test(String(color))?String(color).toLowerCase():'#a78bfa';
+ const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ const linear=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+ const lum=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+ const contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ const white=contrast(lum,1),black=contrast(lum,0);
+ const onAccent=white>=black?'#ffffff':'#171321';
+ const isLight=root.dataset.theme==='light'||(root.dataset.theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
+ const surface=isLight?[1,1,1]:[21/255,25/255,36/255];
+ const surfaceLum=surface[0]*.2126+surface[1]*.7152+surface[2]*.0722;
+ const toLinear=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+ const fromLinear=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055))};
+ let adjusted=rgb.slice(),adjustedLum=lum,steps=0;
+ const target=surfaceLum>.5?0.42:.58;
+ while(contrast(adjustedLum,surfaceLum)<4.5&&steps++<40){
+  adjusted=adjusted.map(v=>Math.round(v+(target>lum?255-v:0-v)*.08));
+  adjustedLum=toLinear(adjusted[0])*.2126+toLinear(adjusted[1])*.7152+toLinear(adjusted[2])*.0722;
+ }
+ const accentText='#'+adjusted.map(v=>v.toString(16).padStart(2,'0')).join('');
+ root.style.setProperty('--purple',hex);
+ root.style.setProperty('--accent',hex);
+ root.style.setProperty('--accent-rgb',rgb.join(', '));
+ root.style.setProperty('--accent-contrast',onAccent);
+ root.style.setProperty('--accent-text',accentText);
+ root.style.setProperty('--accent-soft','rgba('+rgb.join(', ')+', .14)');
+ root.style.setProperty('--accent-border','rgba('+rgb.join(', ')+', .48)');
+ root.style.setProperty('--accent-hover','color-mix(in srgb,'+hex+' 82%, '+(isLight?'black':'white')+')');
+}
 function showToast(msg,error=false){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden','error');if(error)t.classList.add('error');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3800)}
 function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Database request failed'))})}
 function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Database transaction failed'));tx.onabort=()=>reject(tx.error||new Error('Database transaction aborted'))})}

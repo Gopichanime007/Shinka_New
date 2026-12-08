@@ -483,16 +483,35 @@ async function downloadTaskReport(){
  const d=await loadAll(),q=norm($('#taskSearch')?.value||''),st=$('#statusFilter')?.value||'',priority=$('#priorityFilter')?.value||'',project=$('#projectFilter')?.value||'',recordMode=$('#recordFilter')?.value||'active';
  let list=d.tasks.filter(t=>recordMode==='deleted'?!!t.deletedAt:recordMode==='all'?true:!t.deletedAt);
  list=list.filter(t=>(!q||[t.ticketId,t.title,t.description,t.workProgress,t.assignedBy,t.notes,t.type].some(v=>norm(v).includes(q)))&&(!st||t.status===st)&&(!priority||t.priority===priority)&&(!project||t.projectId===project)).sort((a,b)=>String(a.taskDate||a.createdAt||'').localeCompare(String(b.taskDate||b.createdAt||'')));
- const headers=['Date','Internal No.','External ID','Task Description','Work Status','Code Status','Instance','Priority','Assignee','Total Time Spent'];
- const dateLabel=v=>{if(!v)return 'N/A';const m=String(v).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v)};
- const rows=[headers,...list.map(t=>{
-  const totalTimeSeconds=d.timeLogs.filter(log=>log.taskId===t.id&&!log.deletedAt).reduce((total,log)=>total+Math.max(0,Number(log.durationSeconds)||0),0);
-  return [dateLabel(t.taskDate||(t.createdAt||'').slice(0,10)),t.taskNo||'N/A',t.externalTicketId??t.ticketId??'N/A',t.description||t.title||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||t.assignedBy||'N/A',minsLabel(totalTimeSeconds)];
- })];
- const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
- const date=new Date().toISOString().slice(0,10);
+ const headers=['Date','External Ticket ID','Task Title','Description / Requirement','Task Type','Project','Priority','Assignee','Work Status','Code Status','Instance','Total Time Spent'];
+ const generatedAt=new Date(),generatedDate=generatedAt.toLocaleDateString();
+ const profile=d.settings.profile||{},profileName=profile.name||'Workspace profile not configured';
+ const projectName=d.projects.find(p=>p.id===project)?.name||'All projects';
+ const filterParts=[];if(q)filterParts.push('Search: '+q);if(st)filterParts.push('Work Status: '+st);if(priority)filterParts.push('Priority: '+priority);if(project)filterParts.push('Project: '+projectName);if(recordMode!=='active')filterParts.push('Records: '+recordMode);
+ const filterLabel=filterParts.length?filterParts.join(' | '):'All active tasks';
+ const dateLabel=v=>{if(!v)return 'N/A';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v)};
+ const reportRows=[
+  ['SHINKA'],
+  ['A Work Management Hub'],
+  ['TASK REPORT'],
+  ['Workspace task overview'],
+  ['Profile',profileName],
+  ...(profile.role||profile.team? [['Role / Team',[profile.role,profile.team].filter(Boolean).join(' | ')]]:[]),
+  ...(profile.email?[['Email',profile.email]]:[]),
+  ['Generated',generatedDate],
+  ['Total Records',String(list.length)],
+  ['Filters',filterLabel],
+  [],
+  headers,
+  ...list.map(t=>{
+   const totalTimeSeconds=d.timeLogs.filter(log=>log.taskId===t.id&&!log.deletedAt).reduce((total,log)=>total+Math.max(0,Number(log.durationSeconds)||0),0);
+   return [dateLabel(t.taskDate||(t.createdAt||'').slice(0,10)),t.externalTicketId??t.ticketId??'N/A',t.title||'N/A',t.description||'N/A',t.type||'N/A',d.projects.find(p=>p.id===t.projectId)?.name||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A',minsLabel(totalTimeSeconds)];
+  })
+ ];
+ const csv='\uFEFF'+reportRows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const date=generatedAt.toISOString().slice(0,10);
  downloadText('shinka-task-report-'+date+'.csv',csv,'text/csv;charset=utf-8');
- showToast('Exported '+list.length+' task(s) using the History PDF columns.');
+ showToast('Exported '+list.length+' task(s) with the PDF-style report header and columns.');
 }
 
 function pdfSafe(v){const readable=String(v??'').replace(/[₹]/g,'INR ').replace(/[—–−]/g,'-').replace(/[→➜]/g,'->').replace(/[←]/g,'<-').replace(/[•·]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[…]/g,'...').replace(/[©®™]/g,'');return readable.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}

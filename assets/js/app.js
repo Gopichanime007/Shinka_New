@@ -493,7 +493,7 @@ async function downloadTaskReport(){
  const d=await loadAll(),q=norm($('#taskSearch')?.value||''),st=$('#statusFilter')?.value||'',priority=$('#priorityFilter')?.value||'',project=$('#projectFilter')?.value||'',recordMode=$('#recordFilter')?.value||'active',fromDate=$('#historyDateFrom')?.value||'',toDate=$('#historyDateTo')?.value||'';
  let list=d.tasks.filter(t=>recordMode==='deleted'?!!t.deletedAt:recordMode==='all'?true:!t.deletedAt);
  list=list.filter(t=>(!q||[t.ticketId,t.title,t.description,t.workProgress,t.assignedBy,t.notes,t.type].some(v=>norm(v).includes(q)))&&(!st||t.status===st)&&(!priority||t.priority===priority)&&(!project||t.projectId===project)&&historyTaskMatchesDateRange(t,d.timeLogs,fromDate,toDate)).sort((a,b)=>String(a.taskDate||a.createdAt||'').localeCompare(String(b.taskDate||b.createdAt||'')));
- const headers=['Latest Time Entry Date','External Ticket ID','Task Title','Description / Requirement','Time Entry - Description','Task Type','Project','Priority','Assignee','Work Status','Code Status','Instance','Total Time Spent'];
+ const headers=['Latest Time Entry Date','External Ticket ID','Time Spent','Task Title','Description / Requirement','Time Entry - Description','Task Type','Project','Priority','Assignee','Work Status','Code Status','Instance'];
  const generatedAt=new Date(),generatedDate=generatedAt.toLocaleDateString();
  const profile=d.settings.profile||{},profileName=profile.name||'Workspace profile not configured';
  const projectName=d.projects.find(p=>p.id===project)?.name||'All projects';
@@ -517,7 +517,7 @@ async function downloadTaskReport(){
    const taskLogs=historyTaskLogsInRange(t,d.timeLogs,fromDate,toDate).sort((a,b)=>String(b.workDate||(b.startedAt?localDateKey(b.startedAt):'')||b.createdAt||'').localeCompare(String(a.workDate||(a.startedAt?localDateKey(a.startedAt):'')||a.createdAt||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
    const latestLog=taskLogs[0],latestDate=latestLog?.workDate||(latestLog?.startedAt?localDateKey(latestLog.startedAt):'')||(latestLog?.createdAt||'').slice(0,10);
    const totalTimeSeconds=taskLogs.reduce((total,log)=>total+Math.max(0,Number(log.durationSeconds)||0),0);
-   return [dateLabel(latestDate),t.externalTicketId??t.ticketId??'N/A',t.title||'N/A',t.description||'N/A',latestLog?.note||'N/A',t.type||'N/A',d.projects.find(p=>p.id===t.projectId)?.name||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A',minsLabel(totalTimeSeconds)];
+   return [dateLabel(latestDate),t.externalTicketId??t.ticketId??'N/A',minsLabel(totalTimeSeconds),t.title||'N/A',t.description||'N/A',latestLog?.note||'N/A',t.type||'N/A',d.projects.find(p=>p.id===t.projectId)?.name||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A'];
   })
  ];
  const csv='\uFEFF'+reportRows.map(row=>row.map(csvCell).join(',')).join('\r\n');
@@ -533,7 +533,7 @@ async function downloadTaskReportPdf(){
  let list=d.tasks.filter(t=>recordMode==='deleted'?!!t.deletedAt:recordMode==='all'?true:!t.deletedAt);
  list=list.filter(t=>(!q||[t.ticketId,t.title,t.description,t.workProgress,t.assignedBy,t.notes,t.type].some(v=>norm(v).includes(q)))&&(!st||t.status===st)&&(!priority||t.priority===priority)&&(!project||t.projectId===project)&&historyTaskMatchesDateRange(t,d.timeLogs,fromDate,toDate)).sort((a,b)=>String(a.taskDate||a.createdAt||'').localeCompare(String(b.taskDate||b.createdAt||'')));
  const W=842,H=595,margin=24,tableTop=386,headerH=27,footerY=22,tableW=W-margin*2;
- const cols=[['Latest Entry Date',48,'center'],['Internal No.',55,'center'],['External ID',58,'center'],['Task Description',130,'left'],['Work Status',65,'center'],['Code Status',65,'center'],['Instance',55,'center'],['Priority',48,'center'],['Assignee',88,'left'],['Total Time Spent',62,'center'],['Time Entry - Description',120,'left']];
+ const cols=[['Latest Entry Date',48,'center'],['Internal No.',55,'center'],['External ID',58,'center'],['Time Spent',62,'center'],['Task Description',130,'left'],['Work Status',65,'center'],['Code Status',65,'center'],['Instance',55,'center'],['Priority',48,'center'],['Assignee',88,'left'],['Time Entry - Description',120,'left']];
  const profile=d.settings.profile||{},projectName=d.projects.find(p=>p.id===project)?.name||'All projects';
  const filterParts=[];if(q)filterParts.push('Search: '+q);if(st)filterParts.push('Status: '+st);if(priority)filterParts.push('Priority: '+priority);if(project)filterParts.push('Project: '+projectName);if(recordMode!=='active')filterParts.push('Records: '+recordMode);
  const filterLabel=filterParts.length?filterParts.join('  |  '):'Filters: All active tasks';
@@ -542,7 +542,7 @@ async function downloadTaskReportPdf(){
  const profileName=profile.name||'Workspace profile not configured';
  const profileRoleTeam=[profile.role?'Role: '+profile.role:'',profile.team?'Team: '+profile.team:''].filter(Boolean).join('   |   ');
  const profileContact=profile.email?'Email: '+profile.email:'';
- const rowInfo=list.map(t=>{const taskLogs=d.timeLogs.filter(log=>log.taskId===t.id&&!log.deletedAt).sort((a,b)=>String(b.workDate||(b.startedAt?localDateKey(b.startedAt):'')||b.createdAt||'').localeCompare(String(a.workDate||(a.startedAt?localDateKey(a.startedAt):'')||a.createdAt||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));const latestLog=taskLogs[0],latestDate=latestLog?.workDate||(latestLog?.startedAt?localDateKey(latestLog.startedAt):'')||(latestLog?.createdAt||'').slice(0,10);const totalTimeSeconds=taskLogs.reduce((total,log)=>total+Math.max(0,Number(log.durationSeconds)||0),0);const values=[dateLabel(latestDate),t.taskNo||'N/A',t.externalTicketId??t.ticketId??'N/A',t.description||t.title||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||t.assignedBy||'N/A',minsLabel(totalTimeSeconds),latestLog?.note||'N/A'];const descLines=wrap(values[3],Math.floor((cols[3][1]-18)/4.2)).slice(0,5);const entryDescLines=wrap(values[10],Math.floor((cols[10][1]-14)/4.2)).slice(0,5);return {t,values,descLines,entryDescLines,height:Math.max(34,Math.max(descLines.length,entryDescLines.length)*9+12)}});
+ const rowInfo=list.map(t=>{const taskLogs=d.timeLogs.filter(log=>log.taskId===t.id&&!log.deletedAt).sort((a,b)=>String(b.workDate||(b.startedAt?localDateKey(b.startedAt):'')||b.createdAt||'').localeCompare(String(a.workDate||(a.startedAt?localDateKey(a.startedAt):'')||a.createdAt||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));const latestLog=taskLogs[0],latestDate=latestLog?.workDate||(latestLog?.startedAt?localDateKey(latestLog.startedAt):'')||(latestLog?.createdAt||'').slice(0,10);const totalTimeSeconds=taskLogs.reduce((total,log)=>total+Math.max(0,Number(log.durationSeconds)||0),0);const values=[dateLabel(latestDate),t.taskNo||'N/A',t.externalTicketId??t.ticketId??'N/A',minsLabel(totalTimeSeconds),t.description||t.title||'N/A',t.status||'N/A',t.codeStatus||'N/A',t.instanceStatus||'N/A',t.priority||'N/A',d.assignees.find(a=>a.id===t.assigneeId)?.name||t.assignedBy||'N/A',latestLog?.note||'N/A'];const descLines=wrap(values[4],Math.floor((cols[4][1]-18)/4.2)).slice(0,5);const entryDescLines=wrap(values[10],Math.floor((cols[10][1]-14)/4.2)).slice(0,5);return {t,values,descLines,entryDescLines,height:Math.max(34,Math.max(descLines.length,entryDescLines.length)*9+12)}});
  const available=tableTop-headerH-(footerY+24),pages=[];let pageRows=[],used=0;
  for(const row of rowInfo){if(pageRows.length&&used+row.height>available){pages.push(pageRows);pageRows=[];used=0}pageRows.push(row);used+=row.height}
  if(pageRows.length||!pages.length)pages.push(pageRows);
@@ -568,10 +568,10 @@ async function downloadTaskReportPdf(){
    const rowY=y-row.height,bg=idx%2===0?[255,255,255]:[242,243,249];stream+=rect(margin,rowY,tableW,row.height,bg,[224,226,236]);
    let cx=margin;
    row.values.forEach((value,j)=>{
-    const [label,width,align]=cols[j],maxChars=Math.max(7,Math.floor((width-14)/(j===2?4.0:j===9?3.7:4.2)));
-    let lines=j===3?row.descLines:j===10?row.entryDescLines:wrap(value,maxChars).slice(0,2);
-    const fontSize=j===9?6.1:j===2?6.8:6.5,lineGap=9,blockHeight=lines.length*lineGap,startY=rowY+(row.height+blockHeight)/2-6;
-    lines.forEach((ln,k)=>{const centered=align==='center',approx=ln.length*fontSize*0.48,tx=centered?cx+Math.max(4,(width-approx)/2):cx+7;const color=j===3&&value==='Blocked'?[166,66,66]:j===3&&value==='Completed'?[30,115,82]:j===6&&value==='High'?[151,71,43]:[42,47,64];stream+=text(tx,startY-k*lineGap,ln,fontSize,color,j===3||j===6||j===10)});
+    const [label,width,align]=cols[j],maxChars=Math.max(7,Math.floor((width-14)/(j===2?4.0:j===3?3.7:4.2)));
+    let lines=j===4?row.descLines:j===10?row.entryDescLines:wrap(value,maxChars).slice(0,2);
+    const fontSize=j===3?6.1:j===2?6.8:6.5,lineGap=9,blockHeight=lines.length*lineGap,startY=rowY+(row.height+blockHeight)/2-6;
+    lines.forEach((ln,k)=>{const centered=align==='center',approx=ln.length*fontSize*0.48,tx=centered?cx+Math.max(4,(width-approx)/2):cx+7;const color=j===5&&value==='Blocked'?[166,66,66]:j===5&&value==='Completed'?[30,115,82]:j===8&&value==='High'?[151,71,43]:[42,47,64];stream+=text(tx,startY-k*lineGap,ln,fontSize,color,j===4||j===8||j===10)});
     cx+=width;
    });
    y=rowY;

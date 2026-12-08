@@ -106,27 +106,46 @@ function historyGroupInfo(task,dateOverride=''){
  const monthName=date.toLocaleDateString(undefined,{month:'long'});
  return {key:'month:'+year+'-'+String(date.getMonth()+1).padStart(2,'0'),label:year===currentYear?monthName:monthName+' '+year,sortDate:raw};
 }
+function historyLogDate(log,task){
+ const raw=log.workDate||(log.startedAt?localDateKey(log.startedAt):'')||task.taskDate||task.createdAt||'';
+ return String(raw).slice(0,10);
+}
+function historyDateInfo(raw){
+ const match=String(raw||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+ if(!match)return {key:'no-date',label:'No date',sortDate:'0000-00-00'};
+ const date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
+ const nowDate=new Date();nowDate.setHours(0,0,0,0);
+ const todayKey=[nowDate.getFullYear(),String(nowDate.getMonth()+1).padStart(2,'0'),String(nowDate.getDate()).padStart(2,'0')].join('-');
+ const yesterday=new Date(nowDate);yesterday.setDate(yesterday.getDate()-1);
+ const keyOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const label=raw===todayKey?'Today':raw===keyOf(yesterday)?'Yesterday':date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+ return {key:'date:'+raw,label,sortDate:raw};
+}
 function historyGroupsHtml(list,projects=[],timeLogs=[]){
- const groups=new Map(),visibleIds=new Set(list.map(t=>t.id));
- const logsByTask=new Map();
- for(const log of timeLogs){if(log.deletedAt||!visibleIds.has(log.taskId))continue;if(!logsByTask.has(log.taskId))logsByTask.set(log.taskId,[]);logsByTask.get(log.taskId).push(log)}
+ const groups=new Map(),visibleIds=new Set(list.map(t=>t.id)),logsByTask=new Map();
+ for(const log of timeLogs){
+  if(log.deletedAt||!visibleIds.has(log.taskId))continue;
+  if(!logsByTask.has(log.taskId))logsByTask.set(log.taskId,[]);
+  logsByTask.get(log.taskId).push(log);
+ }
  list.forEach(task=>{
   const taskLogs=logsByTask.get(task.id)||[];
-  const dates=[...new Set(taskLogs.map(log=>String(log.workDate||(log.startedAt?localDateKey(log.startedAt):'')||task.taskDate||task.createdAt||'').slice(0,10)).filter(Boolean))];
-  const occurrences=dates.length?dates:[String(task.taskDate||task.createdAt||'').slice(0,10)];
+  const occurrences=[...new Set(taskLogs.map(log=>historyLogDate(log,task)).filter(Boolean))];
+  if(!occurrences.length)occurrences.push(String(task.taskDate||task.createdAt||'').slice(0,10));
   for(const workDate of occurrences){
-   const info=historyGroupInfo(task,workDate);
+   const info=historyDateInfo(workDate);
    if(!groups.has(info.key))groups.set(info.key,{...info,tasks:[]});
    const group=groups.get(info.key);
-   group.tasks.push({task,logs:taskLogs.filter(log=>String(log.workDate||(log.startedAt?localDateKey(log.startedAt):'')).slice(0,10)===workDate),workDate});
+   const dayLogs=taskLogs.filter(log=>historyLogDate(log,task)===workDate);
+   if(!group.tasks.some(item=>item.task.id===task.id))group.tasks.push({task,logs:dayLogs,workDate});
    if(info.sortDate>group.sortDate)group.sortDate=info.sortDate;
   }
  });
  const ordered=[...groups.values()].sort((a,b)=>b.sortDate.localeCompare(a.sortDate));
- return '<div class="history-groups">'+ordered.map((group,index)=>'<section class="history-date-group"><button type="button" class="history-group-toggle" data-action="toggle-history-group" aria-expanded="'+(index===0?'true':'false')+'"><span class="history-group-chevron">›</span><span>'+esc(group.label)+'</span><span class="history-group-count">'+group.tasks.length+'</span></button><div class="task-list history-group-cards '+(index===0?'':'hidden')+'">'+group.tasks.map(item=>taskCard(item.task,projects,item.logs)).join('')+'</div></section>').join('')+'</div>';
+ return '<div class="history-groups">'+ordered.map((group,index)=>'<section class="history-date-group"><button type="button" class="history-group-toggle" data-action="toggle-history-group" aria-expanded="'+(index===0?'true':'false')+'"><span class="history-group-chevron">›</span><span>'+esc(group.label)+'</span><span class="history-group-count">'+group.tasks.length+'</span></button><div class="task-list history-group-cards '+(index===0?'':'hidden')+'">'+group.tasks.map(item=>taskCard(item.task,projects,item.logs,item.workDate)).join('')+'</div></section>').join('')+'</div>';
 }
 function shinkaIcon(name){const paths={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',details:'<path d="M8 4h8l4 4v12H8z"/><path d="M16 4v5h5M11 13h6M11 17h6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',restore:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'};return '<svg class="shinka-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>';}
-function taskCard(t,projects,logs=[]){
+function taskCard(t,projects,logs=[],displayDate=''){
  const p=projects.find(x=>x.id===t.projectId);
  const taskLogs=logs.filter(l=>l.taskId===t.id&&!l.deletedAt).sort((a,b)=>(b.workDate||b.createdAt||b.startedAt||'').localeCompare(a.workDate||a.createdAt||a.startedAt||'')||(b.createdAt||b.startedAt||'').localeCompare(a.createdAt||a.startedAt||''));
  const secs=taskLogs.reduce((a,l)=>a+(l.durationSeconds||0),0),removed=!!t.deletedAt;

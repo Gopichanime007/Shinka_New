@@ -617,15 +617,18 @@ async function mergeShinkaTask(sourceId,targetId){
  await done;currentTaskId=target.id;page='detail';await render();showToast(sourceLabel+' merged into '+targetLabel+'.');return true;
 }
 async function openTaskMergeDialog(){
- const tasks=(await all('tasks')).filter(t=>!t.deletedAt&&t.status!=='Completed').sort((a,b)=>String(a.taskNo||'').localeCompare(String(b.taskNo||''),undefined,{numeric:true}));
- if(tasks.length<2)throw new Error('At least two active tasks are required to merge.');
- const options=tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc((t.taskNo||t.ticketId||'Task')+' · '+(t.title||'Untitled task')+' · '+(projectsCacheName(t.projectId)||'Project'))+'</option>').join('');
+ const [allTasks,projects]=await Promise.all([all('tasks'),all('projects')]);
+ const tasks=allTasks.filter(t=>!t.deletedAt).sort((a,b)=>String(a.taskNo||'').localeCompare(String(b.taskNo||''),undefined,{numeric:true}));
+ if(tasks.length<2)throw new Error('At least two non-deleted task records are required to merge.');
+ const projectNames=new Map(projects.map(p=>[p.id,p.name]));
+ const options=tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc((t.taskNo||t.ticketId||'Task')+' · '+(t.title||'Untitled task')+' · '+(projectNames.get(t.projectId)||'No project'))+'</option>').join('');
  const overlay=document.createElement('div');overlay.id='taskMergeDialog';overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(5,7,15,.78);display:grid;place-items:center;padding:20px';
  overlay.innerHTML='<form id="mergeTasksForm" style="width:min(560px,100%);background:var(--panel,#1a1d2b);border:1px solid var(--line,#34384b);border-radius:16px;padding:22px;box-shadow:0 24px 80px #0009;color:var(--text,#f4f5fb)"><h2 style="margin:0 0 6px">Merge task records</h2><p class="muted" style="margin:0 0 18px">Choose the duplicate task first, then choose the task that should remain as the master. Both tasks must belong to the same project.</p><label class="field"><span>Task to merge (source)</span><select name="sourceId" required>'+options+'</select></label><div style="text-align:center;padding:5px;color:var(--muted)">will be merged into ↓</div><label class="field"><span>Keep this task (master)</span><select name="targetId" required>'+options+'</select></label><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button type="button" class="ghost" data-action="close-task-merge">Cancel</button><button type="submit" class="primary">Review merge</button></div></form>';
  document.body.appendChild(overlay);
- const form=overlay.querySelector('form');form.elements.sourceId.value=currentTaskId;form.elements.targetId.value=tasks.find(t=>t.id!==currentTaskId&&t.projectId===tasks.find(x=>x.id===currentTaskId)?.projectId)?.id||tasks.find(t=>t.id!==currentTaskId)?.id||'';
+ const form=overlay.querySelector('form'),current=tasks.find(t=>t.id===currentTaskId);
+ form.elements.sourceId.value=currentTaskId;
+ form.elements.targetId.value=tasks.find(t=>t.id!==currentTaskId&&t.projectId===current?.projectId)?.id||tasks.find(t=>t.id!==currentTaskId)?.id||'';
 }
-function projectsCacheName(projectId){return window.__shinkaProjectNames?.[projectId]||'';}
 
 async function softDeleteTask(){const t=await getTask(currentTaskId);if(!t)return;if(!confirm('Move '+t.ticketId+' to Deleted tasks? Its activity and time logs will be retained in the backup.'))return;t.deletedAt=now();t.updatedAt=now();await put('tasks',t);await logActivity(t.id,'deleted','Task moved to Deleted','Soft-deleted at '+dateLabel(t.deletedAt));page='history';await render();showToast('Task moved to deleted records.')}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}

@@ -83,8 +83,8 @@ function projectSelect(projects,current,includeAll=false){return '<select name="
 function field(label,name,value,type='text',extra=''){return '<div class="field"><label for="f-'+name+'">'+label+'</label><input id="f-'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value||'')+'" '+extra+'></div>'}
 function selectField(label,name,values,current){return '<div class="field"><label for="f-'+name+'">'+label+'</label>'+statusSelect(name,values,current)+'</div>'}
 function releaseStageFor(t){if(RELEASE_STAGES.includes(t?.releaseStage))return t.releaseStage;return ({'TEST':'Testing','UAT':'UAT','Production':'Production Deployed','Not Deployed':'Development'})[t?.instanceStatus]||'Development'}
-function historyGroupInfo(task){
- const raw=String(task.taskDate||task.createdAt||'').slice(0,10),match=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+function historyGroupInfo(task,dateOverride=''){
+ const raw=String(dateOverride||task.taskDate||task.createdAt||'').slice(0,10),match=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
  if(!match)return {key:'no-date',label:'No date',sortDate:'0000-00-00'};
  const date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
  const nowDate=new Date();nowDate.setHours(0,0,0,0);
@@ -107,10 +107,23 @@ function historyGroupInfo(task){
  return {key:'month:'+year+'-'+String(date.getMonth()+1).padStart(2,'0'),label:year===currentYear?monthName:monthName+' '+year,sortDate:raw};
 }
 function historyGroupsHtml(list,projects=[],timeLogs=[]){
- const groups=new Map();
- list.forEach(task=>{const info=historyGroupInfo(task);if(!groups.has(info.key))groups.set(info.key,{...info,tasks:[]});const group=groups.get(info.key);group.tasks.push(task);if(info.sortDate>group.sortDate)group.sortDate=info.sortDate;});
+ const groups=new Map(),visibleIds=new Set(list.map(t=>t.id));
+ const logsByTask=new Map();
+ for(const log of timeLogs){if(log.deletedAt||!visibleIds.has(log.taskId))continue;if(!logsByTask.has(log.taskId))logsByTask.set(log.taskId,[]);logsByTask.get(log.taskId).push(log)}
+ list.forEach(task=>{
+  const taskLogs=logsByTask.get(task.id)||[];
+  const dates=[...new Set(taskLogs.map(log=>String(log.workDate||localDateKey(log.startedAt)||task.taskDate||task.createdAt||'').slice(0,10)).filter(Boolean))];
+  const occurrences=dates.length?dates:[String(task.taskDate||task.createdAt||'').slice(0,10)];
+  for(const workDate of occurrences){
+   const info=historyGroupInfo(task,workDate);
+   if(!groups.has(info.key))groups.set(info.key,{...info,tasks:[]});
+   const group=groups.get(info.key);
+   group.tasks.push({task,logs:taskLogs.filter(log=>String(log.workDate||localDateKey(log.startedAt)||'').slice(0,10)===workDate),workDate});
+   if(info.sortDate>group.sortDate)group.sortDate=info.sortDate;
+  }
+ });
  const ordered=[...groups.values()].sort((a,b)=>b.sortDate.localeCompare(a.sortDate));
- return '<div class="history-groups">'+ordered.map((group,index)=>'<section class="history-date-group"><button type="button" class="history-group-toggle" data-action="toggle-history-group" aria-expanded="'+(index===0?'true':'false')+'"><span class="history-group-chevron">›</span><span>'+esc(group.label)+'</span><span class="history-group-count">'+group.tasks.length+'</span></button><div class="task-list history-group-cards '+(index===0?'':'hidden')+'">'+group.tasks.map(t=>taskCard(t,projects,timeLogs)).join('')+'</div></section>').join('')+'</div>';
+ return '<div class="history-groups">'+ordered.map((group,index)=>'<section class="history-date-group"><button type="button" class="history-group-toggle" data-action="toggle-history-group" aria-expanded="'+(index===0?'true':'false')+'"><span class="history-group-chevron">›</span><span>'+esc(group.label)+'</span><span class="history-group-count">'+group.tasks.length+'</span></button><div class="task-list history-group-cards '+(index===0?'':'hidden')+'">'+group.tasks.map(item=>taskCard(item.task,projects,item.logs)).join('')+'</div></section>').join('')+'</div>';
 }
 function shinkaIcon(name){const paths={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',details:'<path d="M8 4h8l4 4v12H8z"/><path d="M16 4v5h5M11 13h6M11 17h6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',restore:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'};return '<svg class="shinka-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>';}
 function taskCard(t,projects,logs=[]){

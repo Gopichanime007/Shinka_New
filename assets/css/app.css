@@ -611,7 +611,7 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 @media(max-width:560px){.shinka-ai-popover{max-height:calc(100dvh - 112px)}.shinka-ai-chat-messages{max-height:170px}}
 
 /* Shinka AI workspace refinement */
-.shinka-ai-popover{position:fixed;right:18px;bottom:18px;top:18px;width:min(540px,calc(100vw - 36px));max-height:none;height:auto;display:flex;flex-direction:column;overflow:hidden;padding:20px;border-radius:20px;background:var(--surface);box-shadow:0 22px 80px rgba(0,0,0,.48);z-index:1201}
+.shinka-ai-popover{position:fixed;right:18px;bottom:18px;top:18px;width:min(540px,calc(100vw - 36px));max-height:none;height:auto;display:flex;flex-direction:column;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel,#151924)!important;background-color:var(--panel,#151924)!important;color:var(--text);box-shadow:0 22px 80px rgba(0,0,0,.72);z-index:1201;isolation:isolate;opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none}
 .shinka-ai-popover.hidden{display:none}
 .shinka-ai-orb-wrap:has(.shinka-ai-popover:not(.hidden)) .shinka-ai-orb{visibility:hidden}
 .shinka-ai-window-head{flex:0 0 auto;padding-bottom:13px;border-bottom:1px solid var(--line)}
@@ -636,3 +636,8 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 .shinka-ai-action-grid>div.shinka-ai-plan-preview-list{grid-column:1/-1}
 .shinka-ai-plan-preview-list strong{line-height:1.6;white-space:pre-wrap}
 @media(max-width:700px){.shinka-ai-popover{inset:8px;width:auto;height:auto;padding:15px;border-radius:16px}.shinka-ai-task-list{max-height:160px}.shinka-ai-action-grid{grid-template-columns:1fr}}
+
+/* Ensure Shinka's floating workspace is fully opaque in every theme. */
+#shinkaAIWindow{background:var(--panel,#151924)!important;background-color:var(--panel,#151924)!important;opacity:1!important;isolation:isolate;}
+#shinkaAIWindow::before,#shinkaAIWindow::after{content:none!important;}
+#shinkaAIWindow .shinka-ai-window-head,#shinkaAIWindow .shinka-ai-window-insight,#shinkaAIWindow .shinka-ai-window-metrics,#shinkaAIWindow .shinka-ai-task-list,#shinkaAIWindow .shinka-ai-chat-messages,#shinkaAIWindow .shinka-ai-chat-form,#shinkaAIWindow .shinka-ai-window-foot{position:relative;z-index:1;}

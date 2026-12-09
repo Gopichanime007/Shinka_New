@@ -609,3 +609,30 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 .shinka-ai-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shinka-ai-action-grid>div{display:grid;gap:3px;min-width:0}.shinka-ai-action-grid small{font-size:9px;color:var(--muted)}.shinka-ai-action-grid strong{font-size:10px;color:var(--text);overflow-wrap:anywhere}
 .shinka-ai-action-buttons{display:flex;gap:7px;margin-top:11px}.shinka-ai-action-buttons button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:10px;font-weight:750;cursor:pointer}.shinka-ai-action-buttons button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
 @media(max-width:560px){.shinka-ai-popover{max-height:calc(100dvh - 112px)}.shinka-ai-chat-messages{max-height:170px}}
+
+/* Shinka AI workspace refinement */
+.shinka-ai-popover{position:fixed;right:18px;bottom:18px;top:18px;width:min(540px,calc(100vw - 36px));max-height:none;height:auto;display:flex;flex-direction:column;overflow:hidden;padding:20px;border-radius:20px;background:var(--surface);box-shadow:0 22px 80px rgba(0,0,0,.48);z-index:1201}
+.shinka-ai-popover.hidden{display:none}
+.shinka-ai-orb-wrap:has(.shinka-ai-popover:not(.hidden)) .shinka-ai-orb{visibility:hidden}
+.shinka-ai-window-head{flex:0 0 auto;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.shinka-ai-window-head strong{font-size:19px;letter-spacing:-.02em}
+.shinka-ai-window-head small{font-size:11px}
+.shinka-ai-window-insight{flex:0 0 auto;margin:13px 0;padding:13px 14px;font-size:12px}
+.shinka-ai-window-metrics{flex:0 0 auto;margin-bottom:13px}
+.shinka-ai-window-metrics span{font-size:10px}
+.shinka-ai-window-label{margin:4px 0 8px}
+.shinka-ai-task-list{flex:0 0 auto;max-height:210px;overflow:auto;padding-right:3px}
+.shinka-ai-task{padding:11px}
+.shinka-ai-task-copy strong{font-size:12px}
+.shinka-ai-task-copy small{font-size:10px}
+.shinka-ai-chat-head{flex:0 0 auto;margin:14px 0 8px}
+.shinka-ai-chat-messages{flex:1 1 auto;min-height:120px;max-height:none;overflow:auto;padding:5px 3px 12px;align-content:start}
+.shinka-ai-message span{font-size:12px;line-height:1.6;padding:11px 13px}
+.shinka-ai-chat-form{flex:0 0 auto;position:relative;padding-top:10px;border-top:1px solid var(--line)}
+.shinka-ai-chat-form input{font-size:13px;padding:13px}
+.shinka-ai-chat-form button{font-size:12px;min-width:64px}
+.shinka-ai-window-foot{flex:0 0 auto;font-size:10px}
+.shinka-ai-action-preview{flex:0 0 auto;max-height:34%;overflow:auto}
+.shinka-ai-action-grid>div.shinka-ai-plan-preview-list{grid-column:1/-1}
+.shinka-ai-plan-preview-list strong{line-height:1.6;white-space:pre-wrap}
+@media(max-width:700px){.shinka-ai-popover{inset:8px;width:auto;height:auto;padding:15px;border-radius:16px}.shinka-ai-task-list{max-height:160px}.shinka-ai-action-grid{grid-template-columns:1fr}}

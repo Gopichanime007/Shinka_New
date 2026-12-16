@@ -264,6 +264,10 @@ function syncBuildPreview(rows,fileName,sheetName){
 function syncBatchSourceMap(settingsList){const map=new Map();for(const item of settingsList){if(!String(item.key||'').startsWith('syncBatch:')||!item.value)continue;const v=item.value;if(v.batchId)map.set(v.batchId,{fileName:v.fileName||'',sheetName:v.sheetName||''})}return map}
 function syncSourceRowKey(fileName,sheetName,rowNumber){return [norm(fileName),norm(sheetName),Number(rowNumber)].join('|')}
 function syncExistingSourceMap(records,batchSources){const map=new Map();for(const record of records){if(record.deletedAt||!record.syncBatchId||!record.sourceExcelRow)continue;const source=batchSources.get(record.syncBatchId);if(!source)continue;const key=syncSourceRowKey(source.fileName,source.sheetName,record.sourceExcelRow);const previous=map.get(key);if(!previous||String(record.updatedAt||record.createdAt||'')>=String(previous.updatedAt||previous.createdAt||''))map.set(key,record)}return map}
+function syncBusinessKey(date,projectId,ticketId){return [String(date||''),String(projectId||''),norm(ticketId)].join('|')}
+function syncUniqueBusinessMap(records,keyOf){const candidates=new Map();for(const record of records){if(record.deletedAt)continue;const key=keyOf(record);if(!key)continue;const list=candidates.get(key)||[];list.push(record);candidates.set(key,list)}const map=new Map();for(const [key,list] of candidates)if(list.length===1)map.set(key,list[0]);return map}
+function syncExistingBusinessMaps(timeLogs,timesheets,tasks){const taskById=new Map(tasks.filter(t=>!t.deletedAt).map(t=>[t.id,t]));const logMap=syncUniqueBusinessMap(timeLogs,log=>{const task=taskById.get(log.taskId);return task?syncBusinessKey(log.workDate||task.taskDate,task.projectId,task.externalTicketId||task.ticketId):''});const sheetMap=syncUniqueBusinessMap(timesheets,sheet=>syncBusinessKey(sheet.date,sheet.projectId,sheet.ticketId));return{logMap,sheetMap}}
+
 async function syncPreparePreview(file){
  if(!window.XLSX)throw new Error('Excel reader is not available. Refresh the app and try again.');
  const buffer=await file.arrayBuffer(),workbook=XLSX.read(buffer,{type:'array',cellDates:true});
@@ -277,7 +281,7 @@ async function syncPreparePreview(file){
  const projectByName=new Map(projects.map(p=>[norm(p.name),p]));
  const assigneeByName=new Map(assignees.filter(a=>a.active!==false).map(a=>[norm(a.name),a]));
  const seen=new Set(),existingKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId||'internal',t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
- const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources);
+ const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources);const businessMaps=syncExistingBusinessMaps(timeLogs,timesheets,tasks);
  const taskGroups=new Map();let valid=0,duplicates=0,updates=0;
  for(const row of parsed.parsed){
   if(row.errors.length){continue}
@@ -300,8 +304,8 @@ async function syncPreparePreview(file){
    row.internalOwner=profile.name||'';
   }
   const key=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
-  row.duplicateKey=key;row.syncSourceKey=syncSourceRowKey(file.name,sheetName,row.excelRow);
-  row.existingTimeLog=existingLogSources.get(row.syncSourceKey)||null;row.existingTimesheet=existingSheetSources.get(row.syncSourceKey)||null;
+  row.duplicateKey=key;row.syncSourceKey=syncSourceRowKey(file.name,sheetName,row.excelRow);row.syncBusinessKey=syncBusinessKey(row.date,project.id,row.ticketNo);
+  row.existingTimeLog=existingLogSources.get(row.syncSourceKey)||businessMaps.logMap.get(row.syncBusinessKey)||null;row.existingTimesheet=existingSheetSources.get(row.syncSourceKey)||businessMaps.sheetMap.get(row.syncBusinessKey)||null;
   if(row.existingTimeLog||row.existingTimesheet){row.updateExisting=true;updates++}
   else if(existingKeys.has(key)||seen.has(key)){row.duplicate=true;duplicates++;continue}
   seen.add(key);
@@ -348,8 +352,8 @@ async function syncInsertPreview(){
  let inserted=0,skipped=0;
  for(const row of p.parsed){
   if(row.errors.length){skipped++;continue}
-  const sourceKey=syncSourceRowKey(p.fileName,p.sheetName,row.excelRow);
-  const existingLog=existingLogSources.get(sourceKey)||null,existingSheet=existingSheetSources.get(sourceKey)||null;
+  const sourceKey=syncSourceRowKey(p.fileName,p.sheetName,row.excelRow),businessKey=syncBusinessKey(row.date,row.project.id,row.ticketNo);
+  const existingLog=existingLogSources.get(sourceKey)||businessMaps.logMap.get(businessKey)||null,existingSheet=existingSheetSources.get(sourceKey)||businessMaps.sheetMap.get(businessKey)||null;
   if(row.duplicate&&!existingLog&&!existingSheet){skipped++;continue}
   const project=activeProjects.get(row.project.id);if(!project)throw new Error('Project changed after preview. Please preview the workbook again.');
   const groupKey=row.project.id+'|'+row.workType+'|'+(row.workType==='Support'?row.ticketNo:'');

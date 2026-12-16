@@ -261,6 +261,9 @@ function syncBuildPreview(rows,fileName,sheetName){
  }
  return {fileName,sheetName,headers:rows[headerRow].slice(),parsed,emptyRows,headerRow:headerRow+1,createdAt:now()};
 }
+function syncBatchSourceMap(settingsList){const map=new Map();for(const item of settingsList){if(!String(item.key||'').startsWith('syncBatch:')||!item.value)continue;const v=item.value;if(v.batchId)map.set(v.batchId,{fileName:v.fileName||'',sheetName:v.sheetName||''})}return map}
+function syncSourceRowKey(fileName,sheetName,rowNumber){return [norm(fileName),norm(sheetName),Number(rowNumber)].join('|')}
+function syncExistingSourceMap(records,batchSources){const map=new Map();for(const record of records){if(record.deletedAt||!record.syncBatchId||!record.sourceExcelRow)continue;const source=batchSources.get(record.syncBatchId);if(!source)continue;const key=syncSourceRowKey(source.fileName,source.sheetName,record.sourceExcelRow);const previous=map.get(key);if(!previous||String(record.updatedAt||record.createdAt||'')>=String(previous.updatedAt||previous.createdAt||''))map.set(key,record)}return map}
 async function syncPreparePreview(file){
  if(!window.XLSX)throw new Error('Excel reader is not available. Refresh the app and try again.');
  const buffer=await file.arrayBuffer(),workbook=XLSX.read(buffer,{type:'array',cellDates:true});
@@ -274,7 +277,8 @@ async function syncPreparePreview(file){
  const projectByName=new Map(projects.map(p=>[norm(p.name),p]));
  const assigneeByName=new Map(assignees.filter(a=>a.active!==false).map(a=>[norm(a.name),a]));
  const seen=new Set(),existingKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId||'internal',t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
- const taskGroups=new Map();let valid=0,duplicates=0;
+ const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources);
+ const taskGroups=new Map();let valid=0,duplicates=0,updates=0;
  for(const row of parsed.parsed){
   if(row.errors.length){continue}
   const project=projectByName.get(norm(row.projectName));
@@ -296,8 +300,10 @@ async function syncPreparePreview(file){
    row.internalOwner=profile.name||'';
   }
   const key=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
-  row.duplicateKey=key;
-  if(existingKeys.has(key)||seen.has(key)){row.duplicate=true;duplicates++;continue}
+  row.duplicateKey=key;row.syncSourceKey=syncSourceRowKey(file.name,sheetName,row.excelRow);
+  row.existingTimeLog=existingLogSources.get(row.syncSourceKey)||null;row.existingTimesheet=existingSheetSources.get(row.syncSourceKey)||null;
+  if(row.existingTimeLog||row.existingTimesheet){row.updateExisting=true;updates++}
+  else if(existingKeys.has(key)||seen.has(key)){row.duplicate=true;duplicates++;continue}
   seen.add(key);
   const groupKey=row.workType==='Support'?[project.id,'Support',row.ticketNo].join('|'):[project.id,row.workType].join('|');
   row.groupKey=groupKey;
@@ -305,13 +311,13 @@ async function syncPreparePreview(file){
   taskGroups.get(groupKey).rows.push(row);valid++;
  }
  const issues=parsed.parsed.reduce((n,r)=>n+r.errors.length,0);
- syncPreview={...parsed,projects,assignees,tasks,timesheets,timeLogs,settings:settingsMap,taskGroups:[...taskGroups.values()],valid,duplicates,issues};
+ syncPreview={...parsed,projects,assignees,tasks,timesheets,timeLogs,settings:settingsMap,taskGroups:[...taskGroups.values()],valid,duplicates,updates,issues};
  return syncPreview;
 }
 function renderSyncDataPage(d){
  const importer=syncDataTab==='importer',preview=syncPreview;
  const logs=(d.settingsList||[]).filter(x=>String(x.key||'').startsWith('syncBatch:')).map(x=>x.value).filter(Boolean).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
- const previewHtml=preview?'<section class="sync-preview"><div class="sync-preview-head"><div><h3>Import Preview</h3><p class="muted tiny">'+esc(preview.fileName)+' · Sheet: '+esc(preview.sheetName)+' · Header row '+preview.headerRow+'</p></div><button class="small" data-action="sync-clear-preview">Clear</button></div><div class="sync-preview-metrics"><div><strong>'+preview.parsed.length+'</strong><span>Data rows</span></div><div><strong>'+preview.valid+'</strong><span>Ready</span></div><div><strong>'+preview.duplicates+'</strong><span>Duplicates</span></div><div><strong>'+preview.issues+'</strong><span>Issues</span></div></div><div class="sync-preview-table-wrap"><table class="sync-preview-table"><thead><tr><th>Excel Row</th><th>Date</th><th>Consultant</th><th>Project</th><th>Work Type</th><th>Hours</th><th>Ticket</th><th>Task Status</th><th>Result</th></tr></thead><tbody>'+preview.parsed.map(r=>'<tr><td>'+r.excelRow+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.consultant||'—')+'</td><td>'+esc(r.projectName||'—')+'</td><td>'+esc(r.workType||'—')+'</td><td>'+esc(syncHoursLabel(r.timeSpent))+'</td><td>'+esc(r.ticketNo||'—')+'</td><td>'+esc(r.taskStatus||'—')+'</td><td>'+(r.errors.length?'<span class="sync-result error">'+esc(r.errors.join('; '))+'</span>':r.duplicate?'<span class="sync-result warning">Duplicate</span>':'<span class="sync-result success">Ready</span>')+'</td></tr>').join('')+'</tbody></table></div><div class="sync-preview-foot"><span class="muted tiny">Preview is read-only. No Shinka records have been changed.</span><button type="button" class="primary" data-action="sync-insert" '+(preview.valid===0||preview.issues>0?'disabled':'')+'>Insert '+preview.valid+' Records</button></div>'+(preview.issues?'<div class="notice error">Resolve all validation issues before inserting. Existing Shinka data and dropdown values remain unchanged.</div>':'')+'</section>':'';
+ const previewHtml=preview?'<section class="sync-preview"><div class="sync-preview-head"><div><h3>Import Preview</h3><p class="muted tiny">'+esc(preview.fileName)+' · Sheet: '+esc(preview.sheetName)+' · Header row '+preview.headerRow+'</p></div><button class="small" data-action="sync-clear-preview">Clear</button></div><div class="sync-preview-metrics"><div><strong>'+preview.parsed.length+'</strong><span>Data rows</span></div><div><strong>'+preview.valid+'</strong><span>Ready</span></div><div><strong>'+(preview.updates||0)+'</strong><span>Updates</span></div><div><strong>'+preview.duplicates+'</strong><span>Duplicates</span></div><div><strong>'+preview.issues+'</strong><span>Issues</span></div></div><div class="sync-preview-table-wrap"><table class="sync-preview-table"><thead><tr><th>Excel Row</th><th>Date</th><th>Consultant</th><th>Project</th><th>Work Type</th><th>Hours</th><th>Ticket</th><th>Task Status</th><th>Result</th></tr></thead><tbody>'+preview.parsed.map(r=>'<tr><td>'+r.excelRow+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.consultant||'—')+'</td><td>'+esc(r.projectName||'—')+'</td><td>'+esc(r.workType||'—')+'</td><td>'+esc(syncHoursLabel(r.timeSpent))+'</td><td>'+esc(r.ticketNo||'—')+'</td><td>'+esc(r.taskStatus||'—')+'</td><td>'+(r.errors.length?'<span class="sync-result error">'+esc(r.errors.join('; '))+'</span>':r.duplicate?'<span class="sync-result warning">Duplicate</span>':r.updateExisting?'<span class="sync-result warning">Update existing</span>':'<span class="sync-result success">Ready</span>')+'</td></tr>').join('')+'</tbody></table></div><div class="sync-preview-foot"><span class="muted tiny">Preview is read-only. No Shinka records have been changed.</span><button type="button" class="primary" data-action="sync-insert" '+(preview.valid===0||preview.issues>0?'disabled':'')+'>Insert '+preview.valid+' Records</button></div>'+(preview.issues?'<div class="notice error">Resolve all validation issues before inserting. Existing Shinka data and dropdown values remain unchanged.</div>':'')+'</section>':'';
  const logHtml=logs.length?'<div class="sync-log-list">'+logs.map(log=>'<article class="sync-log-card"><div><strong>'+esc(log.batchId)+'</strong><div class="muted tiny">'+esc(log.fileName)+' · '+esc(dateLabel(log.createdAt))+'</div><div class="sync-log-stats">'+log.insertedCount+' inserted · '+log.duplicateCount+' duplicates · '+log.skippedCount+' skipped</div></div><div class="sync-log-actions"><button class="small" data-action="sync-view-log" data-id="'+esc(log.batchId)+'">View snapshot</button><button class="small" data-action="sync-export-log" data-id="'+esc(log.batchId)+'">Export</button></div></article>').join('')+'</div>':'<div class="sync-logs-empty"><div class="sync-import-icon">▤</div><h3>No Sync Logs Yet</h3><p>Every successful import will save the original workbook rows, validation outcome and inserted record references here.</p></div>';
  return '<section class="panel sync-data-panel"><div class="panel-head"><div><h2>Sync Data</h2><div class="panel-sub">Preview, validate and explicitly insert Excel timesheets.</div></div><span class="pill">'+(preview?'Preview ready':'Ready')+'</span></div><div class="sync-data-tabs"><button type="button" class="sync-data-tab '+(importer?'selected':'')+'" data-action="sync-data-tab" data-tab="importer">Excel Importer</button><button type="button" class="sync-data-tab '+(!importer?'selected':'')+'" data-action="sync-data-tab" data-tab="logs">Logs '+(logs.length?'('+logs.length+')':'')+'</button></div>'+(importer?'<div class="sync-import-card"><div class="sync-import-icon">⇧</div><h3>Excel Timesheet Importer</h3><p>Choose the latest workbook. The importer reads "New Timesheet"; "Sheet1" is also accepted for backup workbooks. Only rows with actual timesheet data are considered.</p><label class="sync-file-label" for="syncExcelFile"><span class="sync-file-button-icon" aria-hidden="true">⇧</span><span class="sync-file-button-copy"><strong>Choose Excel workbook</strong><small>Browse your device · XLSX, XLS or XLSM</small></span><span class="sync-file-button-arrow" aria-hidden="true">›</span><input id="syncExcelFile" type="file" accept=".xlsx,.xls,.xlsm" aria-label="Choose Excel workbook"></label><div class="sync-file-hint">Required columns: Date, Consultant Name, Project, Billable, Non-Billable, Time Spent, Ticket No., Ticket Subject, WeekOfMonth, Note, Task Status, Timesheet Entry.</div></div>'+previewHtml:'<div class="sync-logs-content">'+logHtml+'</div>')+'</section>';
 }
@@ -319,9 +325,10 @@ async function syncInsertPreview(){
  const p=syncPreview;if(!p)throw new Error('Choose and preview a workbook first.');
  if(p.issues)throw new Error('Resolve all validation issues before inserting.');
  if(!p.valid)throw new Error('There are no new records ready to insert.');
- if(!confirm('Insert '+p.valid+' timesheet records into Shinka? Existing tasks, timesheets and dropdown values will not be overwritten.'))return;
- const [tasks,timesheets,projects,assignees,settingsList]=await Promise.all([all('tasks'),all('timesheets'),all('projects'),all('assignees'),all('settings')]);
- const taskByGroup=new Map(),newTasks=[],newLogs=[],newSheets=[],newActivities=[];
+ if(!confirm('Import '+p.valid+' Excel rows into Shinka? '+(p.valid-(p.updates||0))+' new entries and '+(p.updates||0)+' existing entries to update.'))return;
+ const [tasks,timesheets,projects,assignees,settingsList,timeLogs,activities]=await Promise.all([all('tasks'),all('timesheets'),all('projects'),all('assignees'),all('settings'),all('timeLogs'),all('activities')]);
+ const taskByGroup=new Map(),newTasks=[],newLogs=[],updatedLogs=[],newSheets=[],updatedSheets=[],newActivities=[],updatedActivities=[];
+ const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources);
  const activeProjects=new Map(projects.map(x=>[x.id,x])),activeAssignees=new Map(assignees.map(x=>[x.id,x]));
  const existingSheetKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId,t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
  let maxNo=0;for(const t of tasks){const m=String(t.taskNo||'').match(/(\d+)$/);if(m)maxNo=Math.max(maxNo,Number(m[1]))}
@@ -340,7 +347,10 @@ async function syncInsertPreview(){
  }
  let inserted=0,skipped=0;
  for(const row of p.parsed){
-  if(row.errors.length||row.duplicate){skipped++;continue}
+  if(row.errors.length){skipped++;continue}
+  const sourceKey=syncSourceRowKey(p.fileName,p.sheetName,row.excelRow);
+  const existingLog=existingLogSources.get(sourceKey)||null,existingSheet=existingSheetSources.get(sourceKey)||null;
+  if(row.duplicate&&!existingLog&&!existingSheet){skipped++;continue}
   const project=activeProjects.get(row.project.id);if(!project)throw new Error('Project changed after preview. Please preview the workbook again.');
   const groupKey=row.project.id+'|'+row.workType+'|'+(row.workType==='Support'?row.ticketNo:'');
   let task=taskByGroup.get(groupKey);
@@ -352,23 +362,30 @@ async function syncInsertPreview(){
    taskByGroup.set(groupKey,task);
   }
   const sheetKey=[row.date,row.assignee?.id||'internal',project.id,norm(row.ticketNo),norm(row.ticketSubject||row.note||row.workType),row.billable.toFixed(2),row.nonBillable.toFixed(2)].join('|');
-  if(existingSheetKeys.has(sheetKey)){skipped++;continue} existingSheetKeys.add(sheetKey);
+  if(!existingSheet&&existingSheetKeys.has(sheetKey)){skipped++;continue}existingSheetKeys.add(sheetKey);
   const summary=[row.ticketSubject,row.note].filter(Boolean).join(' · ');
-  const sheet={id:uid(),date:row.date,consultantId:row.assignee?.id||null,projectId:project.id,ticketId:row.ticketNo,description:row.ticketSubject||row.note||row.workType,billableHours:row.billable,nonBillableHours:row.nonBillable,totalHours:Math.round((row.billable+row.nonBillable)*100)/100,weekOfMonth:row.week||'',note:row.note||'',externalEntryStatus:row.externalStatus,assigneeId:row.assignee?.id||null,createdAt:stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow};
-  newSheets.push(sheet);
+  const sheet={id:existingSheet?.id||uid(),date:row.date,consultantId:row.assignee?.id||null,projectId:project.id,ticketId:row.ticketNo,description:row.ticketSubject||row.note||row.workType,billableHours:row.billable,nonBillableHours:row.nonBillable,totalHours:Math.round((row.billable+row.nonBillable)*100)/100,weekOfMonth:row.week||'',note:row.note||'',externalEntryStatus:row.externalStatus,assigneeId:row.assignee?.id||null,createdAt:existingSheet?.createdAt||stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow};
+  if(existingSheet)updatedSheets.push(sheet);else newSheets.push(sheet);
   const seconds=Math.round(row.timeSpent*3600);
-  const log={id:uid(),taskId:task.id,workType:row.workType==='Internal'?'Other':row.workType,note:summary,method:'excel-import',workDate:row.date,startedAt:stamp,endedAt:null,durationSeconds:seconds,createdAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow,consultantId:row.assignee?.id||null};
-  newLogs.push(log);newActivities.push({id:uid(),taskId:task.id,type:'time',title:'Time logged through Excel Sync',details:minsLabel(seconds)+' · '+log.workType+' · '+(summary||'Imported timesheet entry'),meta:{timeLogId:log.id,batchId,source:'excel-sync',sourceExcelRow:row.excelRow},occurredAt:stamp});inserted++;
+  const log={id:existingLog?.id||uid(),taskId:task.id,workType:row.workType==='Internal'?'Other':row.workType,note:summary,method:'excel-import',workDate:row.date,startedAt:existingLog?.startedAt||stamp,endedAt:existingLog?.endedAt||null,durationSeconds:seconds,createdAt:existingLog?.createdAt||stamp,updatedAt:stamp,deletedAt:null,syncBatchId:batchId,sourceExcelRow:row.excelRow,consultantId:row.assignee?.id||null};
+  if(existingLog)updatedLogs.push(log);else newLogs.push(log);
+  const activity=activities.find(a=>a.meta?.timeLogId===log.id&&a.taskId===task.id);
+  const activityRecord={id:activity?.id||uid(),taskId:task.id,type:'time',title:'Time logged through Excel Sync',details:minsLabel(seconds)+' · '+log.workType+' · '+(summary||'Imported timesheet entry'),meta:{timeLogId:log.id,batchId,source:'excel-sync',sourceExcelRow:row.excelRow},occurredAt:stamp};
+  if(activity)updatedActivities.push(activityRecord);else newActivities.push(activityRecord);
+  if(existingLog||existingSheet)updated++;else inserted++;
  }
- const snapshot={batchId,fileName:p.fileName,sheetName:p.sheetName,createdAt:stamp,totalRows:p.parsed.length,insertedCount:inserted,duplicateCount:p.duplicates,skippedCount:skipped,headers:p.headers,originalRows:p.parsed.map(r=>({excelRow:r.excelRow,rawValues:r.rawValues,date:r.date,consultant:r.consultant,project:r.projectName,billable:r.billable,nonBillable:r.nonBillable,timeSpent:r.timeSpent,ticketNo:r.ticketNo,ticketSubject:r.ticketSubject,weekOfMonth:r.week,note:r.note,taskStatus:r.taskStatus,timesheetEntry:r.externalStatus,errors:r.errors,duplicate:!!r.duplicate})),insertedTaskIds:newTasks.map(t=>t.id),insertedTimeLogIds:newLogs.map(l=>l.id),insertedTimesheetIds:newSheets.map(t=>t.id)};
+ const snapshot={batchId,fileName:p.fileName,sheetName:p.sheetName,createdAt:stamp,totalRows:p.parsed.length,insertedCount:inserted,updatedCount:updated,duplicateCount:p.duplicates,skippedCount:skipped,headers:p.headers,originalRows:p.parsed.map(r=>({excelRow:r.excelRow,rawValues:r.rawValues,date:r.date,consultant:r.consultant,project:r.projectName,billable:r.billable,nonBillable:r.nonBillable,timeSpent:r.timeSpent,ticketNo:r.ticketNo,ticketSubject:r.ticketSubject,weekOfMonth:r.week,note:r.note,taskStatus:r.taskStatus,timesheetEntry:r.externalStatus,errors:r.errors,duplicate:!!r.duplicate,updated:!!r.updateExisting})),insertedTaskIds:newTasks.map(t=>t.id),insertedTimeLogIds:newLogs.map(l=>l.id),updatedTimeLogIds:updatedLogs.map(l=>l.id),insertedTimesheetIds:newSheets.map(t=>t.id),updatedTimesheetIds:updatedSheets.map(t=>t.id)};
  const tx=db.transaction(['tasks','timeLogs','timesheets','activities','settings'],'readwrite');
  for(const x of newTasks)tx.objectStore('tasks').put(x);
  for(const x of newLogs)tx.objectStore('timeLogs').put(x);
+ for(const x of updatedLogs)tx.objectStore('timeLogs').put(x);
  for(const x of newSheets)tx.objectStore('timesheets').put(x);
+ for(const x of updatedSheets)tx.objectStore('timesheets').put(x);
  for(const x of newActivities)tx.objectStore('activities').put(x);
+ for(const x of updatedActivities)tx.objectStore('activities').put(x);
  tx.objectStore('settings').put({key:'syncBatch:'+batchId,value:snapshot});
  await txDone(tx);
- syncPreview=null;syncDataTab='logs';await render();showToast('Excel sync completed. '+inserted+' rows inserted.');
+ syncPreview=null;syncDataTab='logs';await render();showToast('Excel sync completed. '+inserted+' new rows inserted, '+updated+' existing rows updated, '+skipped+' skipped.');
 }
 async function syncViewLog(batchId){
  const records=(await all('settings')).find(x=>x.key==='syncBatch:'+batchId);if(!records?.value)throw new Error('Sync log not found.');

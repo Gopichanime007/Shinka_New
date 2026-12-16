@@ -644,9 +644,9 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 
 
 /* Daily work-hours status on History date groupers. */
-.history-day-total{display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;padding:4px 9px;border:1px solid currentColor;border-radius:999px;font-size:11px;line-height:1.2;white-space:nowrap}
+.history-day-total{display:inline-flex;align-items:center;gap:6px;margin-left:8px;margin-right:0;padding:4px 9px;border:1px solid currentColor;border-radius:999px;font-size:11px;line-height:1.2;white-space:nowrap;flex:0 0 auto}
 .history-day-total small{font-size:10px;opacity:.85}
-.history-day-total+.history-group-count{margin-left:0;flex:0 0 auto}
+.history-group-count+.history-day-total{margin-left:8px}
 .history-day-red{color:#ef6464}
 .history-day-amber{color:#eab84d}
 .history-day-green{color:#36c982}

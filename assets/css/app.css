@@ -641,3 +641,16 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 #shinkaAIWindow{background:var(--panel,#151924)!important;background-color:var(--panel,#151924)!important;opacity:1!important;isolation:isolate;}
 #shinkaAIWindow::before,#shinkaAIWindow::after{content:none!important;}
 #shinkaAIWindow .shinka-ai-window-head,#shinkaAIWindow .shinka-ai-window-insight,#shinkaAIWindow .shinka-ai-window-metrics,#shinkaAIWindow .shinka-ai-task-list,#shinkaAIWindow .shinka-ai-chat-messages,#shinkaAIWindow .shinka-ai-chat-form,#shinkaAIWindow .shinka-ai-window-foot{position:relative;z-index:1;}
+
+
+/* Daily work-hours status on History date groupers. */
+.history-day-total{display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;padding:4px 9px;border:1px solid currentColor;border-radius:999px;font-size:11px;line-height:1.2;white-space:nowrap}
+.history-day-total small{font-size:10px;opacity:.85}
+.history-day-red{color:#ef6464}
+.history-day-amber{color:#eab84d}
+.history-day-green{color:#36c982}
+.history-day-blue{color:#62a9f5}
+.work-hours-settings{max-width:680px}
+.work-hours-settings .field{max-width:320px;margin-top:18px}
+.work-hours-legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:18px 0;font-size:12px}
+@media(max-width:600px){.history-day-total{gap:3px;padding:3px 6px;margin-right:5px}.history-day-total small{font-size:9px}.history-group-toggle{gap:6px}}

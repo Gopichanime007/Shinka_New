@@ -332,7 +332,7 @@ async function syncInsertPreview(){
  if(!confirm('Import '+p.valid+' Excel rows into Shinka? '+(p.valid-(p.updates||0))+' new entries and '+(p.updates||0)+' existing entries to update.'))return;
  const [tasks,timesheets,projects,assignees,settingsList,timeLogs,activities]=await Promise.all([all('tasks'),all('timesheets'),all('projects'),all('assignees'),all('settings'),all('timeLogs'),all('activities')]);
  const taskByGroup=new Map(),newTasks=[],newLogs=[],updatedLogs=[],newSheets=[],updatedSheets=[],newActivities=[],updatedActivities=[];
- const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources);
+ const batchSources=syncBatchSourceMap(settingsList),existingLogSources=syncExistingSourceMap(timeLogs,batchSources),existingSheetSources=syncExistingSourceMap(timesheets,batchSources),businessMaps=syncExistingBusinessMaps(timeLogs,timesheets,tasks);
  const activeProjects=new Map(projects.map(x=>[x.id,x])),activeAssignees=new Map(assignees.map(x=>[x.id,x]));
  const existingSheetKeys=new Set(timesheets.filter(t=>!t.deletedAt).map(t=>[t.date,t.consultantId,t.projectId,norm(t.ticketId),norm(t.description),Number(t.billableHours||0).toFixed(2),Number(t.nonBillableHours||0).toFixed(2)].join('|')));
  let maxNo=0;for(const t of tasks){const m=String(t.taskNo||'').match(/(\d+)$/);if(m)maxNo=Math.max(maxNo,Number(m[1]))}
@@ -349,7 +349,7 @@ async function syncInsertPreview(){
   newTasks.push(task);taskByGroup.set(group.project.id+'|'+group.workType+'|'+group.ticketNo,task);
   newActivities.push({id:uid(),taskId:id,type:'created',title:'Task created by Excel Sync',details:group.title,meta:{batchId,sourceFile:p.fileName},occurredAt:stamp});
  }
- let inserted=0,skipped=0;
+ let inserted=0,updated=0,skipped=0;
  for(const row of p.parsed){
   if(row.errors.length){skipped++;continue}
   const sourceKey=syncSourceRowKey(p.fileName,p.sheetName,row.excelRow),businessKey=syncBusinessKey(row.date,row.project.id,row.ticketNo);

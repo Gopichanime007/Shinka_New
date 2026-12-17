@@ -15,16 +15,6 @@ function analyze() {
   return { ai, no, d };
 }
 
-test('KNOWN FLAW 1 (Phase 1 inverts): a High/Testing task idle 37 days scores above a Medium task worked 6 days ago', () => {
-  const { ai, d } = analyze();
-  const score = (taskNo) => {
-    const item = ai.byId.get(d.tasks.find((x) => x.taskNo === taskNo).id);
-    assert.ok(item, taskNo + ' is missing from the ranking');
-    return item.score;
-  };
-  assert.ok(score('SHK-P01') > score('SHK-P02'), 'flaw no longer present: update this test together with the fix');
-});
-
 test('KNOWN FLAW 2 (Phase 1 inverts): the planner flags tasks idle only 6 days as needing attention', () => {
   const { ai, d } = analyze();
   const e = loadEngine();

@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "ranking",
+    "reason": "Phase 1a: momentum gradient and idle penalty"
+  },
+  {
+    "id": "analyze",
+    "reason": "Phase 1a: momentum gradient and idle penalty"
+  }
+]

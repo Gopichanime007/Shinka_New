@@ -35,7 +35,7 @@ function render({tasks=[],projects=[],timeLogs=[],dailyPlans=[],today,ai=null}){
  const focusIds=new Set(focus.map(t=>t.id));
  const overdue=active.filter(t=>t.dueDate&&t.dueDate<today);
  const blocked=active.filter(t=>t.status==='Blocked');
- const stale=active.filter(t=>!last.has(t.id)||age(logDate(last.get(t.id)))>1);
+ const stale=ai&&ai.attentionTaskIds?active.filter(t=>ai.attentionTaskIds.includes(t.id)):active.filter(t=>!last.has(t.id)||age(logDate(last.get(t.id)))>1);
  const attentionCandidates=[...new Map([...overdue,...blocked,...stale].map(t=>[t.id,t])).values()].filter(t=>!focusIds.has(t.id)).sort((a,b)=>score(b)-score(a));
  const attentionIds=new Set(attentionCandidates.map(t=>t.id));
  const progress=active.filter(t=>['In Progress','Testing'].includes(t.status)&&!focusIds.has(t.id)&&!attentionIds.has(t.id)).sort((a,b)=>score(b)-score(a));

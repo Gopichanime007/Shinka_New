@@ -42,8 +42,9 @@ function buildTaskData(day) {
     const task=tasks.find(t=>t.taskNo===taskNo);
     timeLogs.push({id:'log-last-'+taskNo,taskId:task.id,workType:taskNo.startsWith('SHK-E')?'Testing':'Development',note:'Synthetic last-worked entry for '+taskNo,method:'manual',workDate:day(lastAge),startedAt:day(lastAge)+'T09:00:00.000Z',endedAt:day(lastAge)+'T09:25:00.000Z',durationSeconds:1500,createdAt:day(lastAge)+'T09:25:00.000Z',deletedAt:null});
   }
+  const free=tasks.filter(t=>!/^SHK-(P|N|B)\d/.test(t.taskNo)&&!['SHK-C01','SHK-C02','SHK-C04'].includes(t.taskNo));
   for(let i=0;i<18;i++){
-    const task=tasks[(i*3+1)%tasks.length],age=(i*7)%61;
+    const task=free[(i*3+1)%free.length],age=(i*7)%61;
     timeLogs.push({id:'log-extra-'+String(i+1).padStart(2,'0'),taskId:task.id,workType:['Development','Testing','Support','Meeting'][i%4],note:i%3===0?'Synthetic follow-up note '+(i+1):'',method:'manual',workDate:day(-age),startedAt:day(-age)+'T13:00:00.000Z',endedAt:day(-age)+'T13:30:00.000Z',durationSeconds:1800,createdAt:day(-age)+'T13:30:00.000Z',deletedAt:null});
   }
   return {tasks,timeLogs};

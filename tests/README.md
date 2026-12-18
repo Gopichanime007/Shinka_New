@@ -1,5 +1,7 @@
 # Shinka AI safety net
 
+Large files are edited by the "Apply edits" workflow (tools/apply-edits.js).
+
 - Run the complete suite with `npm test`.
 - The baseline test compares the current engine with commit `81e340f`.
 - Never edit `approved-changes.json` without the architect's approval.

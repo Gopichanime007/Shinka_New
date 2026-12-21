@@ -1,0 +1,2 @@
+<link rel="stylesheet" href="assets/css/file-image-toolbox.css">
+<link rel="stylesheet" href="assets/css/shinka-panel.css">

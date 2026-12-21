@@ -6,5 +6,6 @@
       "old": "old-1.txt",
       "new": "new-1.txt"
     }
-  ]
+  ],
+  "note": "Whitespace-tolerant cleanup assertion; note is ignored by the patch runner."
 }

@@ -20,6 +20,6 @@ test('headset tester is standalone and uses browser media input APIs', () => {
 
 test('headset tester can stop listening and unregister media handlers', () => {
   assert.match(page, /removeEventListener\('keydown'/);
-  assert.match(page, /setActionHandler\(action, null\)/);
+  assert.match(page, /setActionHandler\(action,\s*null\)/);
   assert.match(page, /audioContext\.close\(\)/);
 });

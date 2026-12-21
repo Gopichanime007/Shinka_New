@@ -109,6 +109,7 @@
 
   function start() {
     observer = new MutationObserver(() => enhance());
+    observe();   // watch from the start: the app draws the panel after this script has loaded
     enhance();
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

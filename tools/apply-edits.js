@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ALLOWED = [/^assets\\/js\\/.+\\.js$/, /^assets\\/css\\/.+\\.css$/, /^index\\.html$/, /^headset-tester\\.html$/, /^tests\\/.+/];
+const ALLOWED = [/^assets\/js\/.+\.js$/, /^assets\/css\/.+\.css$/, /^index\.html$/, /^headset-tester\.html$/, /^tests\/.+/];
 const stripOne = (s) => (s.endsWith('\n') ? s.slice(0, -1) : s);
 
 function countOccurrences(text, needle) {

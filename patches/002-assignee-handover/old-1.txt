@@ -1,0 +1,1 @@
+const changes=[];for(const f of fields)if((previous[f]??'')!==(task[f]??''))changes.push({field:f,from:previous[f]??'',to:task[f]??''});

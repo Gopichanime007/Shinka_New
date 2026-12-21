@@ -1,0 +1,3 @@
+    observer = new MutationObserver(() => enhance());
+    observe();   // watch from the start: the app draws the panel after this script has loaded
+    enhance();

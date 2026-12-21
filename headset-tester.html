@@ -21,14 +21,18 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 <main>
   <div class="top"><div class="brand">Shinka · Standalone utility</div><a class="back" href="index.html">← Back to Shinka</a></div>
   <h1>Headset Button Tester</h1>
-  <p class="intro">Connect any headset, start listening, then press its physical buttons. This page reports media-key and Media Session commands that the browser actually receives.</p>
+  <p class="intro">Test the controls your browser can actually observe. Keyboard and Media Session detection work without device access. Optional WebHID can inspect reports from a USB HID headset after you explicitly select it.</p>
   <section class="card">
     <div class="controls">
       <button class="btn primary" id="start" type="button">Start listening</button>
       <button class="btn" id="stop" type="button" disabled>Stop</button>
+      <button class="btn" id="hid-connect" type="button" disabled>Connect USB HID headset</button>
+      <button class="btn" id="hid-disconnect" type="button" disabled>Disconnect HID</button>
       <span class="status"><span class="dot" id="dot"></span><span id="status">Not listening</span></span>
     </div>
-    <div class="capabilities" id="capabilities"><span>Keyboard media keys: waiting</span><span>Media Session: waiting</span></div>
+    <div class="capabilities" id="capabilities"><span>Keyboard media keys: waiting</span><span>Media Session: waiting</span><span id="hid-capability">WebHID: checking support</span></div>
+    <p class="note" id="hid-status" role="status">USB HID access is optional and never starts automatically. Start listening, then choose your headset explicitly.</p>
+    <label class="note" style="display:block"><input id="show-hid-bytes" type="checkbox"> Show raw HID report bytes (off by default; only enable while testing a headset you trust).</label>
     <div class="grid">
       <div class="keycard"><strong>Volume Up</strong><small>Expected: AudioVolumeUp</small><div class="last" id="volume-up">Not detected yet</div></div>
       <div class="keycard"><strong>Volume Down</strong><small>Expected: AudioVolumeDown</small><div class="last" id="volume-down">Not detected yet</div></div>
@@ -40,14 +44,14 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
     <div class="log-head"><h2>Live event log</h2><button class="btn" id="clear" type="button">Clear log</button></div>
     <div class="log" id="log" aria-live="polite"><div class="empty" id="empty">No events received yet. Start listening and press a headset button.</div></div>
   </section>
-  <p class="warning"><strong>Important:</strong> “No browser event received” does not prove a button is broken. Windows, Teams, the browser, or the headset firmware may handle the command before this page can see it. A webpage cannot directly inspect every 3.5 mm, USB, or Bluetooth headset control.</p>
+  <p class="warning"><strong>Important:</strong> “No browser event received” does not prove a button is broken. WebHID works only for compatible HID devices in supported browsers and secure contexts. USB-C may expose USB HID; Bluetooth audio controls and 3.5 mm inline controls are generally not directly inspectable by a webpage. Teams or Windows may consume commands before the browser sees them. Select only your headset in the device chooser, never a keyboard or other input device.</p>
 </main>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const log=$('log'),empty=$('empty'),capabilities=$('capabilities');
-let listening=false,audioContext=null,oscillator=null,gain=null,sequence=0,mediaHandlers=[];
+let listening=false,audioContext=null,oscillator=null,gain=null,sequence=0,mediaHandlers=[],hidDevice=null,hidHandler=null,hidDisconnectHandler=null;
 const labels={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
 function groupFor(command){if(/VolumeUp/i.test(command))return 'volume-up';if(/VolumeDown/i.test(command))return 'volume-down';if(/Media|Play|Pause|Track|Stop|Call|Answer|Hangup/i.test(command))return 'middle';return null}
 function addEvent(command,source,detail){
@@ -55,7 +59,7 @@ function addEvent(command,source,detail){
  const time=new Date(),stamp=time.toLocaleTimeString();
  const row=document.createElement('div');row.className='event';
  const when=document.createElement('time');when.textContent=stamp;
- const name=document.createElement('strong');name.textContent=labels[command]||command;
+ const name=document.createElement('strong');name.textContent=(labels[command]||command)+(detail?' · '+detail:'');
  const tag=document.createElement('span');tag.className='tag';tag.textContent=source;
  row.append(when,name,tag);log.prepend(row);if(empty)empty.remove();
  const group=groupFor(command);if(group)$ (group).textContent=labels[command]||command;
@@ -81,12 +85,47 @@ function startMediaSession(){
  try{navigator.mediaSession.playbackState='playing'}catch(_){}
  setCapability('Media Session: '+supported+' actions registered');
 }
+function updateHidStatus(text){$('hid-status').textContent=text}
+function onHidReport(event){
+ if(!listening)return;
+ const bytes=new Uint8Array(event.data.buffer,event.data.byteOffset,event.data.byteLength);
+ const detail='Device: '+(hidDevice.productName||'Selected headset')+' · report '+event.reportId+' · '+bytes.length+' bytes'+($('show-hid-bytes').checked?' · '+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(' '):' · payload hidden');
+ addEvent('HID input report','WebHID',detail);
+}
+async function disconnectHid(){
+ if(hidDevice&&hidHandler)hidDevice.removeEventListener('inputreport',hidHandler);
+ if(hidDevice&&hidDisconnectHandler)hidDevice.removeEventListener('disconnect',hidDisconnectHandler);
+ const device=hidDevice;hidDevice=null;hidHandler=null;hidDisconnectHandler=null;
+ try{if(device&&device.opened)await device.close()}catch(_){}
+ $('hid-disconnect').disabled=true;$('hid-connect').disabled=!listening||!('hid' in navigator)||!window.isSecureContext;
+ updateHidStatus('USB HID disconnected. No device data was saved or transmitted.');
+}
+async function connectHid(){
+ if(!listening)return;
+ if(!window.isSecureContext){updateHidStatus('WebHID requires a secure context (HTTPS or localhost).');return}
+ if(!navigator.hid||typeof navigator.hid.requestDevice!=='function'){updateHidStatus('WebHID is not supported by this browser.');return}
+ if(hidDevice){updateHidStatus('Disconnect the current device before selecting another.');return}
+ updateHidStatus('Choose only your headset in the browser permission dialog. No device is selected automatically.');
+ try{
+  const devices=await navigator.hid.requestDevice({filters:[]});
+  if(!devices.length){updateHidStatus('No device selected. No connection was made.');return}
+  const device=devices[0];await device.open();hidDevice=device;hidHandler=onHidReport;
+  hidDisconnectHandler=()=>{hidDevice=null;hidHandler=null;hidDisconnectHandler=null;$('hid-disconnect').disabled=true;$('hid-connect').disabled=!listening;updateHidStatus('The HID device disconnected.')};
+  device.addEventListener('inputreport',hidHandler);device.addEventListener('disconnect',hidDisconnectHandler);
+  $('hid-disconnect').disabled=false;$('hid-connect').disabled=true;
+  updateHidStatus('Connected to '+(device.productName||'selected HID device')+'. Reports are processed in this tab only.');
+ }catch(error){updateHidStatus(error&&error.name==='NotFoundError'?'No device selected.':'Could not connect: '+(error&&error.name?error.name:'browser error')+'. Check browser permission and device compatibility.')}
+}
+if(!window.isSecureContext){$('hid-capability').textContent='WebHID: HTTPS/localhost required'}
+else if(!('hid' in navigator)){$('hid-capability').textContent='WebHID: unavailable in this browser'}
+else{$('hid-capability').textContent='WebHID: available (permission required)'}
 async function start(){
  if(listening)return;
  listening=true;$('start').disabled=true;$('stop').disabled=false;$('dot').classList.add('live');$('status').textContent='Listening for browser-visible commands';
  capabilities.replaceChildren();
  window.addEventListener('keydown',onKey,true);
  startMediaSession();
+ $('hid-connect').disabled=!window.isSecureContext||!('hid' in navigator);
  // A silent user-initiated audio session can help some browsers expose media controls.
  // It produces no audible output and is stopped when the tester stops.
  try{
@@ -97,6 +136,7 @@ async function start(){
 }
 async function stop(){
  listening=false;window.removeEventListener('keydown',onKey,true);
+ await disconnectHid();
  if('mediaSession' in navigator){
   mediaHandlers.forEach(action=>{try{navigator.mediaSession.setActionHandler(action,null)}catch(_){}});
   try{navigator.mediaSession.playbackState='none'}catch(_){}
@@ -108,6 +148,7 @@ async function stop(){
  $('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';
 }
 $('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+ $('hid-connect').addEventListener('click',connectHid);$('hid-disconnect').addEventListener('click',disconnectHid);
 $('clear').addEventListener('click',()=>{log.replaceChildren();const message=document.createElement('div');message.className='empty';message.id='empty';message.textContent='Log cleared. Press a headset button to capture another event.';log.append(message);sequence=0});
 window.addEventListener('pagehide',()=>{if(listening)stop()});
 })();

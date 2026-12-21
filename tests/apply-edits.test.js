@@ -56,6 +56,13 @@ test('refuses files outside the allowed areas', () => {
   }
 });
 
+test('allows exact edits to the standalone headset tester', () => {
+  const root = tree({ 'headset-tester.html': 'OLD' });
+  patch(root, '001', 'tester: safe edit', [{ file: 'headset-tester.html', old: 'o.txt', new: 'n.txt' }], { 'o.txt': 'OLD', 'n.txt': 'NEW' });
+  run({ root });
+  assert.equal(read(root, 'headset-tester.html'), 'NEW');
+});
+
 test('is all-or-nothing: a failing second edit leaves the first unwritten', () => {
   const root = tree({ 'assets/js/a.js': 'ONE', 'assets/js/b.js': 'TWO' });
   patch(root, '001', 'm', [{ file: 'assets/js/a.js', old: 'o1.txt', new: 'n1.txt' }, { file: 'assets/js/b.js', old: 'o2.txt', new: 'n2.txt' }], { 'o1.txt': 'ONE', 'n1.txt': '1', 'o2.txt': 'MISSING', 'n2.txt': '2' });

@@ -1,0 +1,1 @@
+norm(t.title).length>5&&q.includes(norm(t.title))

@@ -10,5 +10,57 @@
   {
     "id": "planner",
     "reason": "Phase 1b: planner attention list comes from the engine"
+  },
+  {
+    "id": "analytics:0:status of E-Invoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:1:progress report for E-Invoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:2:how is E-Invoicing going",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:3:status of einvoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:4:progress report for einvoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:5:how is einvoicing going",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:6:status of e invoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:7:progress report for e invoicing",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:8:how is e invoicing going",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:9:status of E-Invoice",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:10:progress report for E-Invoice",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:11:how is E-Invoice going",
+    "reason": "Phase 2.2: E-Invoicing is one term, typos tolerated, ordinary invoice tasks no longer match"
+  },
+  {
+    "id": "analytics:15:progress report for payment retry handling",
+    "reason": "Phase 2.2: the word report is no longer part of the topic"
   }
 ]

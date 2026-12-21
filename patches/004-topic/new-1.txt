@@ -1,0 +1,1 @@
+const topic=topicWords(norm(raw),stop),topicLabel=norm(raw).split(' ').filter(w=>w&&!stop.has(w)).join(' ');

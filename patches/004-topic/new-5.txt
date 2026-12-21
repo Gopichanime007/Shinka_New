@@ -1,0 +1,8 @@
+// Topic matching. A single letter followed by a word ("e invoice", "e-invoicing", "einvoicing") is ONE compound term,
+// so "E-Invoice" no longer matches every task that merely mentions "invoice". One-letter typos are tolerated.
+function topicStem(w){return w.length>5?w.replace(/(ings?|ed)$/,'').replace(/s$/,'').replace(/e$/,''):w}
+function topicUnits(text){const words=String(text).split(' ').filter(Boolean),units=[];for(let i=0;i<words.length;i++){if(words[i].length===1&&words[i+1]){units.push(words[i]+words[i+1]);i++}else units.push(words[i])}return units}
+function withinOneEdit(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;if(a.length===b.length)return a.slice(i+1)===b.slice(i+1);return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1)}
+function topicWords(text,stop){const words=text.split(' ').filter(w=>w&&!stop.has(w)),out=[];for(let i=0;i<words.length;i++){if(words[i].length===1&&words[i+1]){out.push('~'+topicStem(words[i]+words[i+1].replace(/invoicing/g,'invoice')));i++}else if(words[i].length>1)out.push(words[i].replace(/\binvoicing\b/g,'invoice'))}return out}
+function topicHit(word,hay){const compound=word[0]==='~',base=compound?word.slice(1):word;if(!compound&&hay.includes(base))return true;const stem=topicStem(base);if(stem.length<6)return false;return topicUnits(hay).some(u=>{const s=topicStem(u);return s===stem||(s.length>=6&&s[0]===stem[0]&&withinOneEdit(s,stem))})}
+function topicReport(raw,

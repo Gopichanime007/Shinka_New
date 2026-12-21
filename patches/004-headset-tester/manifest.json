@@ -1,0 +1,10 @@
+{
+  "message": "feat: add standalone headset button tester",
+  "edits": [
+    {
+      "file": "index.html",
+      "old": "old-1.txt",
+      "new": "new-1.txt"
+    }
+  ]
+}

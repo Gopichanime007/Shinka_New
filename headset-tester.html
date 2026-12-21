@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121b">
+<title>Headset Button Tester · Shinka</title>
+<style>
+:root{color-scheme:dark;--bg:#10121b;--panel:#171b27;--panel2:#202638;--line:#30384b;--text:#edf0fa;--muted:#a2abc0;--accent:#a78bfa;--green:#36c982;--amber:#eab84d;--red:#ef6464}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(900px,calc(100% - 32px));margin:38px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.back{color:var(--accent);text-decoration:none;font-weight:650}.back:hover{text-decoration:underline}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var(--muted);max-width:680px;margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--panel2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171321}.btn:disabled{opacity:.45;cursor:not-allowed}.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.live{background:var(--green);box-shadow:0 0 0 4px #36c98222}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.keycard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-width:0}.keycard strong{display:block;font-size:13px}.keycard small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.keycard .last{margin-top:10px;color:var(--accent);font-size:12px;overflow-wrap:anywhere}
+.log-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.log-head h2,.card h2{font-size:16px;margin:0}.log{display:grid;gap:7px;margin-top:13px;max-height:330px;overflow:auto}.event{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.event time{color:var(--muted);font-variant-numeric:tabular-nums}.event strong{overflow-wrap:anywhere}.tag{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center}
+.note{color:var(--muted);font-size:12px;margin:12px 0 0}.note strong{color:var(--text)}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#eab84d12;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}.capabilities{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.capabilities span{padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px}
+@media(max-width:620px){main{margin-top:22px}.grid{grid-template-columns:1fr}.event{grid-template-columns:68px minmax(0,1fr)}.event .tag{grid-column:2}.card{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">Shinka · Standalone utility</div><a class="back" href="index.html">← Back to Shinka</a></div>
+  <h1>Headset Button Tester</h1>
+  <p class="intro">Connect any headset, start listening, then press its physical buttons. This page reports media-key and Media Session commands that the browser actually receives.</p>
+  <section class="card">
+    <div class="controls">
+      <button class="btn primary" id="start" type="button">Start listening</button>
+      <button class="btn" id="stop" type="button" disabled>Stop</button>
+      <span class="status"><span class="dot" id="dot"></span><span id="status">Not listening</span></span>
+    </div>
+    <div class="capabilities" id="capabilities"><span>Keyboard media keys: waiting</span><span>Media Session: waiting</span></div>
+    <div class="grid">
+      <div class="keycard"><strong>Volume Up</strong><small>Expected: AudioVolumeUp</small><div class="last" id="volume-up">Not detected yet</div></div>
+      <div class="keycard"><strong>Volume Down</strong><small>Expected: AudioVolumeDown</small><div class="last" id="volume-down">Not detected yet</div></div>
+      <div class="keycard"><strong>Middle / Media</strong><small>Play, pause, answer or other command</small><div class="last" id="middle">Not detected yet</div></div>
+    </div>
+    <p class="note">Tip: keep this tab open and focused while testing. Try each button more than once.</p>
+  </section>
+  <section class="card">
+    <div class="log-head"><h2>Live event log</h2><button class="btn" id="clear" type="button">Clear log</button></div>
+    <div class="log" id="log" aria-live="polite"><div class="empty" id="empty">No events received yet. Start listening and press a headset button.</div></div>
+  </section>
+  <p class="warning"><strong>Important:</strong> “No browser event received” does not prove a button is broken. Windows, Teams, the browser, or the headset firmware may handle the command before this page can see it. A webpage cannot directly inspect every 3.5 mm, USB, or Bluetooth headset control.</p>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const log=$('log'),empty=$('empty'),capabilities=$('capabilities');
+let listening=false,audioContext=null,oscillator=null,gain=null,sequence=0,mediaHandlers=[];
+const labels={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
+function groupFor(command){if(/VolumeUp/i.test(command))return 'volume-up';if(/VolumeDown/i.test(command))return 'volume-down';if(/Media|Play|Pause|Track|Stop|Call|Answer|Hangup/i.test(command))return 'middle';return null}
+function addEvent(command,source,detail){
+ if(!listening)return;
+ const time=new Date(),stamp=time.toLocaleTimeString();
+ const row=document.createElement('div');row.className='event';
+ const when=document.createElement('time');when.textContent=stamp;
+ const name=document.createElement('strong');name.textContent=labels[command]||command;
+ const tag=document.createElement('span');tag.className='tag';tag.textContent=source;
+ row.append(when,name,tag);log.prepend(row);if(empty)empty.remove();
+ const group=groupFor(command);if(group)$ (group).textContent=labels[command]||command;
+ sequence++;if(sequence>100){const rows=log.querySelectorAll('.event');if(rows.length>100)rows[rows.length-1].remove()}
+}
+function onKey(event){
+ const key=event.key||'',code=event.code||'';
+ const command=labels[key]?key:(labels[code]?code:'');
+ if(!command)return;
+ addEvent(command,'Keyboard',code&&code!==key?'key: '+key+' · code: '+code:'key: '+key);
+}
+function setCapability(text){const span=document.createElement('span');span.textContent=text;capabilities.append(span)}
+function startMediaSession(){
+ if(!('mediaSession' in navigator)){setCapability('Media Session: unsupported');return}
+ const actions=['play','pause','stop','nexttrack','previoustrack','seekbackward','seekforward','seekto'];
+ let supported=0;
+ actions.forEach(action=>{
+  try{
+   navigator.mediaSession.setActionHandler(action,()=>addEvent('MediaSession '+action,'Media Session'));
+   mediaHandlers.push(action);supported++;
+  }catch(_){}
+ });
+ try{navigator.mediaSession.playbackState='playing'}catch(_){}
+ setCapability('Media Session: '+supported+' actions registered');
+}
+async function start(){
+ if(listening)return;
+ listening=true;$('start').disabled=true;$('stop').disabled=false;$('dot').classList.add('live');$('status').textContent='Listening for browser-visible commands';
+ capabilities.replaceChildren();
+ window.addEventListener('keydown',onKey,true);
+ startMediaSession();
+ // A silent user-initiated audio session can help some browsers expose media controls.
+ // It produces no audible output and is stopped when the tester stops.
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(Ctx){audioContext=new Ctx();await audioContext.resume();oscillator=audioContext.createOscillator();gain=audioContext.createGain();gain.gain.value=0;oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start();setCapability('Silent media session: active')}
+  else setCapability('Silent media session: unavailable');
+ }catch(_){setCapability('Silent media session: blocked by browser')}
+}
+async function stop(){
+ listening=false;window.removeEventListener('keydown',onKey,true);
+ if('mediaSession' in navigator){
+  mediaHandlers.forEach(action=>{try{navigator.mediaSession.setActionHandler(action,null)}catch(_){}});
+  try{navigator.mediaSession.playbackState='none'}catch(_){}
+ }
+ mediaHandlers=[];
+ try{if(oscillator){oscillator.stop();oscillator.disconnect()}}catch(_){}
+ try{if(gain)gain.disconnect();if(audioContext)await audioContext.close()}catch(_){}
+ oscillator=null;gain=null;audioContext=null;
+ $('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';
+}
+$('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+$('clear').addEventListener('click',()=>{log.replaceChildren();const message=document.createElement('div');message.className='empty';message.id='empty';message.textContent='Log cleared. Press a headset button to capture another event.';log.append(message);sequence=0});
+window.addEventListener('pagehide',()=>{if(listening)stop()});
+})();
+</script>
+</body>
+</html>

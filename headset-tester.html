@@ -8,20 +8,24 @@
 <style>
 :root{color-scheme:dark;--bg:#10121b;--panel:#171b27;--panel2:#202638;--line:#30384b;--text:#edf0fa;--muted:#a2abc0;--accent:#a78bfa;--green:#36c982;--amber:#eab84d;--red:#ef6464}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(900px,calc(100% - 32px));margin:38px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.back{color:var(--accent);text-decoration:none;font-weight:650}.back:hover{text-decoration:underline}
-h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var(--muted);max-width:680px;margin:0 0 24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--panel2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171321}.btn:disabled{opacity:.45;cursor:not-allowed}.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.live{background:var(--green);box-shadow:0 0 0 4px #36c98222}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.keycard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-width:0}.keycard strong{display:block;font-size:13px}.keycard small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.keycard .last{margin-top:10px;color:var(--accent);font-size:12px;overflow-wrap:anywhere}
-.log-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.log-head h2,.card h2{font-size:16px;margin:0}.log{display:grid;gap:7px;margin-top:13px;max-height:330px;overflow:auto}.event{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.event time{color:var(--muted);font-variant-numeric:tabular-nums}.event strong{overflow-wrap:anywhere}.tag{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center}
-.note{color:var(--muted);font-size:12px;margin:12px 0 0}.note strong{color:var(--text)}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#eab84d12;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}.capabilities{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.capabilities span{padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px}
-@media(max-width:620px){main{margin-top:22px}.grid{grid-template-columns:1fr}.event{grid-template-columns:68px minmax(0,1fr)}.event .tag{grid-column:2}.card{padding:15px}}
+main{width:min(1040px,calc(100% - 32px));margin:34px auto 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.back{color:var(--accent);text-decoration:none;font-weight:650}.back:hover{text-decoration:underline}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var(--muted);max-width:760px;margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--panel2);color:var(--text);font:inherit;font-weight:700;cursor:pointer;transition:filter .15s,border-color .15s}.btn:hover:not(:disabled){filter:brightness(1.15);border-color:var(--accent)}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171321}.btn:disabled{opacity:.45;cursor:not-allowed}.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.live{background:var(--green);box-shadow:0 0 0 4px #36c98222}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.pills span{padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px}.note{color:var(--muted);font-size:12px;margin:12px 0 0}.note strong{color:var(--text)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.section-head h2,.card h2{font-size:16px;margin:0}.subhead{font-size:12px;color:var(--muted);margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}.keycard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-width:0}.keycard strong{display:block;font-size:13px}.keycard small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.keycard .last{margin-top:10px;color:var(--accent);font-size:12px;overflow-wrap:anywhere}.keycard.detected{border-color:#36c98288}.keycard.detected .last{color:var(--green)}
+.log{display:grid;gap:7px;margin-top:13px;max-height:440px;overflow:auto}.event{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.event time{color:var(--muted);font-variant-numeric:tabular-nums}.event strong{display:block;overflow-wrap:anywhere}.event .detail{display:block;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere;margin-top:4px}.tag{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:13px}.stat{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.descriptor{display:grid;gap:8px}.descriptor-row{padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;font-size:12px;overflow-wrap:anywhere}.descriptor-row b{color:var(--text)}.descriptor-row code{color:var(--accent);font-size:11px}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#eab84d12;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}
+@media(max-width:620px){main{margin-top:22px}.card{padding:15px}.event{grid-template-columns:1fr;gap:3px}.event .tag{grid-column:1}.section-head{align-items:flex-start;flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main>
   <div class="top"><div class="brand">Shinka · Standalone utility</div><a class="back" href="index.html">← Back to Shinka</a></div>
   <h1>Headset Button Tester</h1>
-  <p class="intro">Test the controls your browser can actually observe. Keyboard and Media Session detection work without device access. Optional WebHID can inspect reports from a USB HID headset after you explicitly select it.</p>
+  <p class="intro">Inspect browser-visible keyboard, media-session and USB HID input. The HID inspector records every input report exposed by the selected device, shows byte-level changes, and keeps unknown reports visible for diagnosis.</p>
+
   <section class="card">
     <div class="controls">
       <button class="btn primary" id="start" type="button">Start listening</button>
@@ -30,127 +34,272 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
       <button class="btn" id="hid-disconnect" type="button" disabled>Disconnect HID</button>
       <span class="status"><span class="dot" id="dot"></span><span id="status">Not listening</span></span>
     </div>
-    <div class="capabilities" id="capabilities"><span>Keyboard media keys: waiting</span><span>Media Session: waiting</span><span id="hid-capability">WebHID: checking support</span></div>
-    <p class="note" id="hid-status" role="status">USB HID access is optional and never starts automatically. Start listening, then choose your headset explicitly.</p>
-    <label class="note" style="display:block"><input id="show-hid-bytes" type="checkbox"> Show raw HID report bytes (off by default; only enable while testing a headset you trust).</label>
-    <div class="grid">
-      <div class="keycard"><strong>Volume Up</strong><small>Expected: AudioVolumeUp</small><div class="last" id="volume-up">Not detected yet</div></div>
-      <div class="keycard"><strong>Volume Down</strong><small>Expected: AudioVolumeDown</small><div class="last" id="volume-down">Not detected yet</div></div>
-      <div class="keycard"><strong>Middle / Media</strong><small>Play, pause, answer or other command</small><div class="last" id="middle">Not detected yet</div></div>
+    <div class="pills" id="capabilities"><span id="hid-capability">WebHID: checking support</span></div>
+    <p class="note" id="hid-status" role="status">USB HID access is optional. Start listening, then choose your headset explicitly in the browser dialog.</p>
+    <label class="note" style="display:block"><input id="show-hid-bytes" type="checkbox" checked> Show raw HID report bytes in the live log.</label>
+    <div class="stats">
+      <div class="stat"><b id="stat-reports">0</b><span>HID reports received</span></div>
+      <div class="stat"><b id="stat-ids">0</b><span>Report IDs seen</span></div>
+      <div class="stat"><b id="stat-changes">0</b><span>Report changes</span></div>
+      <div class="stat"><b id="stat-unknown">0</b><span>Unmapped reports</span></div>
     </div>
-    <p class="note">Tip: keep this tab open and focused while testing. Try each button more than once.</p>
+    <p class="note">Keep this tab open while testing. Press and release each headset control several times. The report inspector below updates for every report ID, not only the three common media controls.</p>
   </section>
+
   <section class="card">
-    <div class="log-head"><h2>Live event log</h2><button class="btn" id="clear" type="button">Clear log</button></div>
+    <div class="section-head"><h2>Detected controls</h2><span class="tag" id="control-count">0 controls identified</span></div>
+    <p class="subhead">Names are shown only when the HID descriptor or a browser event identifies them. Otherwise, the control stays visible as an unidentified report.</p>
+    <div class="grid" id="controls-grid"><div class="empty">Connect the headset and press its buttons. Observed controls will appear here.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>HID report inspector</h2><span class="tag">Live device data</span></div>
+    <p class="subhead">One card per report ID. Last payload, byte changes and report frequency are shown separately so different buttons are easier to compare.</p>
+    <div class="grid" id="reports-grid"><div class="empty">No HID input reports received yet.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Device descriptor</h2><span class="tag" id="descriptor-state">Not connected</span></div>
+    <div class="descriptor" id="descriptor"><div class="empty">Connect a HID device to inspect its exposed collections and input usages.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Live event log</h2><div class="controls"><button class="btn primary" id="copy" type="button">Copy All Logs</button><button class="btn" id="clear" type="button">Clear log</button></div></div>
+    <p class="subhead" id="copy-status" role="status">Copy includes device details, descriptor usages, report statistics and the complete captured event list.</p>
     <div class="log" id="log" aria-live="polite"><div class="empty" id="empty">No events received yet. Start listening and press a headset button.</div></div>
   </section>
-  <p class="warning"><strong>Important:</strong> “No browser event received” does not prove a button is broken. WebHID works only for compatible HID devices in supported browsers and secure contexts. USB-C may expose USB HID; Bluetooth audio controls and 3.5 mm inline controls are generally not directly inspectable by a webpage. Teams or Windows may consume commands before the browser sees them. Select only your headset in the device chooser, never a keyboard or other input device.</p>
+
+  <p class="warning"><strong>Important:</strong> WebHID can capture every input report the browser exposes from the selected device, but it cannot guarantee that every physical button is exposed. Windows, Teams, device firmware, Bluetooth audio paths or vendor-specific interfaces may consume or hide controls before the browser receives them. Unknown reports are deliberately retained; raw byte patterns alone are not treated as confirmed button names.</p>
 </main>
+
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const log=$('log'),empty=$('empty'),capabilities=$('capabilities');
-let listening=false,audioContext=null,oscillator=null,gain=null,sequence=0,mediaHandlers=[],hidDevice=null,hidHandler=null,hidDisconnectHandler=null;
-const labels={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
-function groupFor(command){if(/VolumeUp/i.test(command))return 'volume-up';if(/VolumeDown/i.test(command))return 'volume-down';if(/Media|Play|Pause|Track|Stop|Call|Answer|Hangup/i.test(command))return 'middle';return null}
-function addEvent(command,source,detail){
- if(!listening)return;
- const time=new Date(),stamp=time.toLocaleTimeString();
+const log=$('log'),capabilities=$('capabilities');
+const state={listening:false,device:null,events:[],reports:new Map(),controls:new Map(),descriptor:[],mediaHandlers:[],keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
+const consumerNames={0x00b5:'Scan Next Track',0x00b6:'Scan Previous Track',0x00b7:'Stop',0x00cd:'Play / Pause',0x00e2:'Mute',0x00e9:'Volume Up',0x00ea:'Volume Down',0x0183:'AL Consumer Control Configuration',0x018a:'AL Email Reader',0x0192:'AL Calculator'};
+const telephonyNames={0x0020:'Hook Switch',0x002f:'Phone Mute',0x0021:'Flash',0x0024:'Redial',0x0025:'Transfer',0x0026:'Drop'};
+const keyNames={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=n=>'0x'+Number(n).toString(16).toUpperCase().padStart(2,'0');
+const bytesHex=a=>Array.from(a,b=>Number(b).toString(16).padStart(2,'0').toUpperCase()).join(' ');
+function stamp(d=new Date()){return d.toLocaleTimeString([], {hour12:false})+'.'+String(d.getMilliseconds()).padStart(3,'0')}
+function addLog(type,title,detail,extra={}){
+ const entry={time:new Date().toISOString(),stamp:stamp(),type,title,detail,...extra};state.events.push(entry);
  const row=document.createElement('div');row.className='event';
- const when=document.createElement('time');when.textContent=stamp;
- const name=document.createElement('strong');name.textContent=(labels[command]||command)+(detail?' · '+detail:'');
- const tag=document.createElement('span');tag.className='tag';tag.textContent=source;
- row.append(when,name,tag);log.prepend(row);if(empty)empty.remove();
- const group=groupFor(command);if(group)$ (group).textContent=labels[command]||command;
- sequence++;if(sequence>100){const rows=log.querySelectorAll('.event');if(rows.length>100)rows[rows.length-1].remove()}
+ const time=document.createElement('time');time.textContent=entry.stamp;
+ const body=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;body.append(strong);
+ const desc=document.createElement('span');desc.className='detail';desc.textContent=detail||'';body.append(desc);
+ const tag=document.createElement('span');tag.className='tag';tag.textContent=type;
+ row.append(time,body,tag);log.prepend(row);
+ const empty=$('empty');if(empty)empty.remove();
+ if(state.events.length>1500){state.events.shift();if(log.lastElementChild)log.lastElementChild.remove()}
 }
-function onKey(event){
- const key=event.key||'',code=event.code||'';
- const command=labels[key]?key:(labels[code]?code:'');
- if(!command)return;
- addEvent(command,'Keyboard',code&&code!==key?'key: '+key+' · code: '+code:'key: '+key);
+function updateStats(){
+ $('stat-reports').textContent=state.reportCount;$('stat-ids').textContent=state.reports.size;
+ $('stat-changes').textContent=state.changeCount;$('stat-unknown').textContent=state.unknownCount;
+ $('control-count').textContent=state.controls.size+' controls identified';
 }
-function setCapability(text){const span=document.createElement('span');span.textContent=text;capabilities.append(span)}
-function startMediaSession(){
- if(!('mediaSession' in navigator)){setCapability('Media Session: unsupported');return}
- const actions=['play','pause','stop','nexttrack','previoustrack','seekbackward','seekforward','seekto'];
- let supported=0;
- actions.forEach(action=>{
-  try{
-   navigator.mediaSession.setActionHandler(action,()=>addEvent('MediaSession '+action,'Media Session'));
-   mediaHandlers.push(action);supported++;
-  }catch(_){}
- });
- try{navigator.mediaSession.playbackState='playing'}catch(_){}
- setCapability('Media Session: '+supported+' actions registered');
+function setStatus(text){$('hid-status').textContent=text}
+function usageLabel(page,usage){
+ if(page===0x0c)return consumerNames[usage]||'Consumer usage '+hex(usage);
+ if(page===0x0b)return telephonyNames[usage]||'Telephony usage '+hex(usage);
+ if(page===0x07)return 'Keyboard usage '+hex(usage);
+ return 'Usage page '+hex(page)+' / usage '+hex(usage);
 }
-function updateHidStatus(text){$('hid-status').textContent=text}
+function collectDescriptor(device){
+ const rows=[],found=new Map();
+ function walk(collection,depth){
+  const page=collection.usagePage??0,usage=collection.usage??0;
+  rows.push({kind:'collection',depth,text:'Collection · '+usageLabel(page,usage)+' · page '+hex(page)+' · usage '+hex(usage)});
+  for(const report of (collection.inputReports||[])){
+   const items=report.items||[];
+   rows.push({kind:'report',depth:depth+1,text:'Input report ID '+report.reportId+' · '+items.length+' descriptor item(s)'});
+   for(const item of items){
+    const usages=item.usages||[];
+    const list=usages.length?usages:((item.usage!==undefined)?[item.usage]:[]);
+    list.forEach(u=>{
+     const name=usageLabel(item.usagePage??page,u);found.set(name,{name,page:item.usagePage??page,usage:u,reportId:report.reportId});
+    });
+    rows.push({kind:'item',depth:depth+2,text:'Page '+hex(item.usagePage??page)+' · usages '+(list.length?list.map(hex).join(', '):'not enumerated')+' · size '+(item.reportSize??'?')+' bits · count '+(item.reportCount??'?')+(item.isArray?' · array':'')+(item.isAbsolute===false?' · relative':'')});
+   }
+  }
+  for(const report of (collection.outputReports||[]))rows.push({kind:'report',depth:depth+1,text:'Output report ID '+report.reportId+' · '+(report.items||[]).length+' item(s)'});
+  for(const report of (collection.featureReports||[]))rows.push({kind:'report',depth:depth+1,text:'Feature report ID '+report.reportId+' · '+(report.items||[]).length+' item(s)'});
+  for(const child of (collection.children||[]))walk(child,depth+1);
+ }
+ (device.collections||[]).forEach(c=>walk(c,0));
+ state.descriptor=rows;state.descriptorUsages=[...found.values()];
+ const host=$('descriptor');host.replaceChildren();
+ if(!rows.length){host.innerHTML='<div class="empty">The browser did not expose descriptor collection details for this device.</div>'}
+ else rows.forEach(r=>{const el=document.createElement('div');el.className='descriptor-row';el.style.paddingLeft=(12+r.depth*13)+'px';el.textContent=r.text;host.append(el)});
+ $('descriptor-state').textContent=rows.length+' descriptor entries';
+ state.descriptorUsages.forEach(u=>upsertControl(u.name,'Descriptor usage · '+hex(u.page)+'/'+hex(u.usage),u.reportId,'descriptor'));
+ updateStats();
+}
+function upsertControl(key,label,reportId,source,detail){
+ const old=state.controls.get(key)||{key,label,reportId,source,count:0,last:'Not activated in captured reports'};
+ old.count++;old.last=detail||old.last;old.reportId=reportId??old.reportId;old.source=source||old.source;
+ state.controls.set(key,old);renderControls();
+}
+function renderControls(){
+ const host=$('controls-grid');host.replaceChildren();
+ if(!state.controls.size){const e=document.createElement('div');e.className='empty';e.textContent='No controls identified yet. Unknown HID reports will still be shown in the report inspector.';host.append(e);updateStats();return}
+ [...state.controls.values()].forEach(c=>{
+  const el=document.createElement('div');el.className='keycard'+(c.count>0?' detected':'');
+  const name=document.createElement('strong');name.textContent=c.label;
+  const meta=document.createElement('small');meta.textContent='Source: '+c.source+(c.reportId!==undefined?' · Report ID '+c.reportId:'');
+  const last=document.createElement('div');last.className='last';last.textContent=c.last;
+  el.append(name,meta,last);host.append(el);
+ });updateStats();
+}
+function renderReport(id,r){
+ const host=$('reports-grid');let el=document.getElementById('report-card-'+id);
+ if(!el){const empty=host.querySelector('.empty');if(empty)empty.remove();el=document.createElement('div');el.className='keycard';el.id='report-card-'+id;host.prepend(el)}
+ el.replaceChildren();
+ const name=document.createElement('strong');name.textContent='Input report ID '+id;
+ const meta=document.createElement('small');meta.textContent=r.count+' report(s) · '+r.length+' byte(s) · '+r.changes+' change(s)';
+ const last=document.createElement('div');last.className='last';last.textContent='Latest: '+(r.hex||'(empty)');
+ const prior=document.createElement('small');prior.textContent='Previous: '+(r.previousHex||'None yet');
+ const status=document.createElement('small');status.textContent='State: '+(r.changed?'payload changed':'same payload as previous report');
+ el.append(name,meta,last,prior,status);
+}
+function identifyReport(id,bytes,changed){
+ const matches=(state.descriptorUsages||[]).filter(u=>u.reportId===id);
+ if(matches.length){
+  matches.forEach(u=>upsertControl(u.name,'Possible control · '+u.name,id,'HID descriptor',changed?'Report payload changed: '+bytesHex(bytes):'Report received: '+bytesHex(bytes)));
+  return matches.map(u=>u.name).join(', ');
+ }
+ const key='Unknown HID report #'+id;
+ if(!state.controls.has(key)){state.unknownCount++;upsertControl(key,'Unmapped HID report #'+id,id,'Raw HID report','Payload: '+bytesHex(bytes))}
+ else upsertControl(key,'Unmapped HID report #'+id,id,'Raw HID report','Payload: '+bytesHex(bytes));
+ return 'Unmapped report';
+}
 function onHidReport(event){
- if(!listening)return;
- const bytes=new Uint8Array(event.data.buffer,event.data.byteOffset,event.data.byteLength);
- const detail='Device: '+(hidDevice.productName||'Selected headset')+' · report '+event.reportId+' · '+bytes.length+' bytes'+($('show-hid-bytes').checked?' · '+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(' '):' · payload hidden');
- addEvent('HID input report','WebHID',detail);
+ if(!state.listening||!state.device||event.device!==state.device)return;
+ const data=event.data;const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+ const id=event.reportId,hexData=bytesHex(bytes),previous=state.reports.get(id);
+ const changed=!previous||previous.hex!==hexData;
+ const report={count:(previous?.count||0)+1,length:bytes.length,hex:hexData,previousHex:previous?.hex||'',changes:(previous?.changes||0)+(changed&&previous?1:0),changed};
+ state.reports.set(id,report);state.reportCount++;if(changed&&previous)state.changeCount++;
+ const interpretation=identifyReport(id,bytes,changed);
+ renderReport(id,report);updateStats();
+ addLog('WebHID','HID input report · '+(state.device.productName||'Selected device')+' · report '+id,
+  'Length: '+bytes.length+' byte(s) | HEX: '+(hexData||'(empty)')+' | DEC: '+Array.from(bytes).join(', ')+' | BINARY: '+Array.from(bytes,b=>b.toString(2).padStart(8,'0')).join(' ')+' | '+interpretation,
+  {reportId:id,bytes:Array.from(bytes),hex:hexData,changed});
 }
-async function disconnectHid(){
- if(hidDevice&&hidHandler)hidDevice.removeEventListener('inputreport',hidHandler);
- if(hidDisconnectHandler&&navigator.hid)navigator.hid.removeEventListener('disconnect',hidDisconnectHandler);
- const device=hidDevice;hidDevice=null;hidHandler=null;hidDisconnectHandler=null;
- try{if(device&&device.opened)await device.close()}catch(_){}
- $('hid-disconnect').disabled=true;$('hid-connect').disabled=!listening||!('hid' in navigator)||!window.isSecureContext;
- updateHidStatus('USB HID disconnected. No device data was saved or transmitted.');
+function keyboardHandler(event){
+ const key=event.key||event.code||'';const name=keyNames[key];if(!name)return;
+ state.keyboardCount++;upsertControl('Keyboard: '+name,name,undefined,'Keyboard event','Key: '+key);
+ addLog('Keyboard','Keyboard media key · '+name,'key: '+key+' | code: '+(event.code||'')+' | repeat: '+event.repeat);
 }
+function mediaSessionStart(){
+ if(!('mediaSession'in navigator)){addPill('Media Session: unsupported');return}
+ const actions=['play','pause','stop','nexttrack','previoustrack','seekbackward','seekforward','seekto'];let count=0;
+ actions.forEach(action=>{try{navigator.mediaSession.setActionHandler(action,()=>{upsertControl('Media Session: '+action,'Media Session · '+action,undefined,'Media Session','Browser invoked action');addLog('Media Session','Media Session action · '+action,'The browser invoked this registered action handler. This does not prove a physical headset button generated it.');});state.mediaHandlers.push(action);count++}catch(_){}});
+ addPill('Media Session: '+count+' actions registered');
+ try{navigator.mediaSession.playbackState='playing'}catch(_){}
+}
+function addPill(text){const span=document.createElement('span');span.textContent=text;capabilities.append(span)}
+function renderInitialReportState(){state.reports.clear();$('reports-grid').innerHTML='<div class="empty">No HID input reports received yet.</div>';state.controls.clear();$('controls-grid').innerHTML='<div class="empty">Connect the headset and press its buttons. Observed controls will appear here.</div>';updateStats()}
 async function connectHid(){
- if(!listening)return;
- if(!window.isSecureContext){updateHidStatus('WebHID requires a secure context (HTTPS or localhost).');return}
- if(!navigator.hid||typeof navigator.hid.requestDevice!=='function'){updateHidStatus('WebHID is not supported by this browser.');return}
- if(hidDevice){updateHidStatus('Disconnect the current device before selecting another.');return}
- updateHidStatus('Choose only your headset in the browser permission dialog. No device is selected automatically.');
+ if(!state.listening){setStatus('Start listening before connecting a HID device.');return}
+ if(!window.isSecureContext||!navigator.hid?.requestDevice){setStatus('WebHID is unavailable. Use a supported browser on HTTPS or localhost.');return}
+ if(state.device){setStatus('A HID device is already connected. Disconnect it before selecting another.');return}
+ setStatus('Choose the Yealink headset in the browser device chooser.');
  try{
   const devices=await navigator.hid.requestDevice({filters:[]});
-  if(!devices.length){updateHidStatus('No device selected. No connection was made.');return}
-  const device=devices[0];await device.open();hidDevice=device;hidHandler=onHidReport;
-  hidDisconnectHandler=event=>{if(event.device!==device)return;device.removeEventListener('inputreport',hidHandler);hidDevice=null;hidHandler=null;hidDisconnectHandler=null;$('hid-disconnect').disabled=true;$('hid-connect').disabled=!listening;updateHidStatus('The HID device disconnected.')};
-  device.addEventListener('inputreport',hidHandler);navigator.hid.addEventListener('disconnect',hidDisconnectHandler);
-  $('hid-disconnect').disabled=false;$('hid-connect').disabled=true;
-  updateHidStatus('Connected to '+(device.productName||'selected HID device')+'. Reports are processed in this tab only.');
- }catch(error){updateHidStatus(error&&error.name==='NotFoundError'?'No device selected.':'Could not connect: '+(error&&error.name?error.name:'browser error')+'. Check browser permission and device compatibility.')}
+  if(!devices.length){setStatus('No device selected.');return}
+  const device=devices[0];await device.open();state.device=device;
+  device.addEventListener('inputreport',onHidReport);
+  device.addEventListener('inputreport',()=>{},false);
+  device.addEventListener('inputreport',onHidReport);
+  state.disconnectHandler=e=>{if(e.device!==device)return;device.removeEventListener('inputreport',onHidReport);state.device=null;$('hid-disconnect').disabled=true;$('hid-connect').disabled=false;$('descriptor-state').textContent='Disconnected';setStatus('The HID device disconnected.');addLog('System','HID device disconnected',device.productName||'Selected device')};
+  navigator.hid.addEventListener('disconnect',state.disconnectHandler);
+  $('hid-connect').disabled=true;$('hid-disconnect').disabled=false;
+  setStatus('Connected to '+(device.productName||'selected HID device')+'. Listening for all input reports.');
+  $('descriptor-state').textContent='Reading descriptor…';collectDescriptor(device);
+  addLog('System','HID device connected',device.productName+' | Vendor ID: '+hex(device.vendorId)+' | Product ID: '+hex(device.productId)+' | Collections: '+device.collections.length);
+ }catch(error){setStatus('Could not connect: '+(error?.name||'browser error')+'. Check browser permission and device compatibility.');addLog('Error','HID connection failed',error?.name+': '+error?.message)}
 }
-if(!window.isSecureContext){$('hid-capability').textContent='WebHID: HTTPS/localhost required'}
-else if(!('hid' in navigator)){$('hid-capability').textContent='WebHID: unavailable in this browser'}
-else{$('hid-capability').textContent='WebHID: available (permission required)'}
+async function disconnectHid(){
+ const device=state.device;if(!device)return;
+ device.removeEventListener('inputreport',onHidReport);
+ if(state.disconnectHandler)navigator.hid.removeEventListener('disconnect',state.disconnectHandler);
+ state.device=null;state.disconnectHandler=null;
+ try{if(device.opened)await device.close()}catch(error){addLog('Error','HID close warning',error?.message||String(error))}
+ $('hid-disconnect').disabled=true;$('hid-connect').disabled=!state.listening||!navigator.hid;
+ $('descriptor-state').textContent='Disconnected';setStatus('HID disconnected.');addLog('System','HID device disconnected',device.productName||'Selected device');
+}
 async function start(){
- if(listening)return;
- listening=true;$('start').disabled=true;$('stop').disabled=false;$('dot').classList.add('live');$('status').textContent='Listening for browser-visible commands';
- capabilities.replaceChildren($('hid-capability'));
- window.addEventListener('keydown',onKey,true);
- startMediaSession();
- $('hid-connect').disabled=!window.isSecureContext||!('hid' in navigator);
- // A silent user-initiated audio session can help some browsers expose media controls.
- // It produces no audible output and is stopped when the tester stops.
- try{
-  const Ctx=window.AudioContext||window.webkitAudioContext;
-  if(Ctx){audioContext=new Ctx();await audioContext.resume();oscillator=audioContext.createOscillator();gain=audioContext.createGain();gain.gain.value=0;oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start();setCapability('Silent media session: active')}
-  else setCapability('Silent media session: unavailable');
- }catch(_){setCapability('Silent media session: blocked by browser')}
+ if(state.listening)return;
+ state.listening=true;state.startedAt=new Date();$('start').disabled=true;$('stop').disabled=false;$('dot').classList.add('live');$('status').textContent='Listening for browser-visible commands';
+ capabilities.replaceChildren($('hid-capability'));mediaSessionStart();
+ $('hid-connect').disabled=!window.isSecureContext||!navigator.hid;
+ window.addEventListener('keydown',keyboardHandler,true);
+ addLog('System','Listening started','Keyboard media-key listener active. WebHID connection is optional.');
 }
 async function stop(){
- listening=false;window.removeEventListener('keydown',onKey,true);
+ if(!state.listening)return;
+ state.listening=false;window.removeEventListener('keydown',keyboardHandler,true);
  await disconnectHid();
- if('mediaSession' in navigator){
-  mediaHandlers.forEach(action=>{try{navigator.mediaSession.setActionHandler(action,null)}catch(_){}});
-  try{navigator.mediaSession.playbackState='none'}catch(_){}
- }
- mediaHandlers=[];
- try{if(oscillator){oscillator.stop();oscillator.disconnect()}}catch(_){}
- try{if(gain)gain.disconnect();if(audioContext)await audioContext.close()}catch(_){}
- oscillator=null;gain=null;audioContext=null;
- $('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';
+ if('mediaSession'in navigator){state.mediaHandlers.forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(_){}});try{navigator.mediaSession.playbackState='none'}catch(_){}}
+ state.mediaHandlers=[];$('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';$('hid-connect').disabled=!window.isSecureContext||!navigator.hid;
+ addLog('System','Listening stopped','Captured events remain available to copy until the log is cleared.');
+}
+function buildExport(){
+ const device=state.device;
+ const descriptor=state.descriptor.map(x=>'  '.repeat(x.depth)+x.text).join('\n')||'(not available)';
+ const reportSummary=[...state.reports.entries()].map(([id,r])=>'Report ID '+id+': count='+r.count+', bytes='+r.length+', changes='+r.changes+', latest='+r.hex).join('\n')||'(no HID reports)';
+ const events=state.events.map((e,i)=>[
+  String(i+1).padStart(4,'0')+' | '+e.time+' | '+e.type+' | '+e.title,
+  e.detail,
+  e.reportId!==undefined?'reportId='+e.reportId+' bytes='+e.bytes.join(' ')+' hex='+e.hex+' changed='+e.changed:''
+ ].filter(Boolean).join('\n')).join('\n');
+ return [
+  'SHINKA HEADSET DIAGNOSTIC LOG',
+  'Exported: '+new Date().toISOString(),
+  'Session started: '+(state.startedAt?.toISOString()||'not started'),
+  'Listening now: '+state.listening,
+  'Device connected now: '+!!device,
+  'Device: '+(device?.productName||$('hid-status').textContent),
+  'Vendor ID: '+(device?hex(device.vendorId):'unknown')+' | Product ID: '+(device?hex(device.productId):'unknown'),
+  '',
+  'STATISTICS',
+  'HID reports received: '+state.reportCount,
+  'Report IDs seen: '+state.reports.size,
+  'Report changes: '+state.changeCount,
+  'Unmapped report IDs: '+state.unknownCount,
+  '',
+  'REPORT SUMMARY',
+  reportSummary,
+  '',
+  'DEVICE DESCRIPTOR',
+  descriptor,
+  '',
+  'EVENTS ('+state.events.length+')',
+  events||'(no events captured)',
+  '',
+  'NOTE: HID report payloads are raw observations. A report is not assigned a physical button name unless the descriptor or browser event provides supporting information.'
+ ].join('\n');
+}
+async function copyLogs(){
+ const text=buildExport();try{
+  if(navigator.clipboard?.writeText&&window.isSecureContext)await navigator.clipboard.writeText(text);
+  else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Clipboard permission unavailable')}
+  $('copy-status').textContent='Copied '+state.events.length+' events and '+state.reportCount+' HID reports. Paste the diagnostic text here.';
+  addLog('System','Diagnostic log copied','Copied '+state.events.length+' events and '+state.reportCount+' HID reports.');
+ }catch(error){$('copy-status').textContent='Copy failed: '+(error?.message||'clipboard access blocked')+'. Allow clipboard access or use a supported browser.'}
 }
 $('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
- $('hid-connect').addEventListener('click',connectHid);$('hid-disconnect').addEventListener('click',disconnectHid);
-$('clear').addEventListener('click',()=>{log.replaceChildren();const message=document.createElement('div');message.className='empty';message.id='empty';message.textContent='Log cleared. Press a headset button to capture another event.';log.append(message);sequence=0});
-window.addEventListener('pagehide',()=>{if(listening)stop()});
+$('hid-connect').addEventListener('click',connectHid);$('hid-disconnect').addEventListener('click',disconnectHid);
+$('copy').addEventListener('click',copyLogs);
+$('clear').addEventListener('click',()=>{state.events=[];log.replaceChildren();const e=document.createElement('div');e.className='empty';e.id='empty';e.textContent='Log cleared. New events will appear here.';log.append(e);$('copy-status').textContent='Log cleared. Device/report counters remain active.';});
+if(!window.isSecureContext)$('hid-capability').textContent='WebHID: HTTPS/localhost required';
+else if(!navigator.hid)$('hid-capability').textContent='WebHID: unavailable in this browser';
+else $('hid-capability').textContent='WebHID: available (permission required)';
+window.addEventListener('pagehide',()=>{if(state.listening)stop()});
 })();
 </script>
 </body>

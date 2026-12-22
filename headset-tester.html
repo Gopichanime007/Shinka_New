@@ -77,6 +77,7 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 'use strict';
 const $=id=>document.getElementById(id);
 const log=$('log'),capabilities=$('capabilities');
+let audioContext=null;
 const state={listening:false,device:null,events:[],reports:new Map(),controls:new Map(),descriptor:[],mediaHandlers:[],audioContext:null,keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
 const consumerNames={0x00b5:'Scan Next Track',0x00b6:'Scan Previous Track',0x00b7:'Stop',0x00cd:'Play / Pause',0x00e2:'Mute',0x00e9:'Volume Up',0x00ea:'Volume Down',0x0183:'AL Consumer Control Configuration',0x018a:'AL Email Reader',0x0192:'AL Calculator'};
 const telephonyNames={0x0020:'Hook Switch',0x002f:'Phone Mute',0x0021:'Flash',0x0024:'Redial',0x0025:'Transfer',0x0026:'Drop'};
@@ -243,7 +244,7 @@ async function stop(){
  state.listening=false;window.removeEventListener('keydown',keyboardHandler,true);
  await disconnectHid();
  if('mediaSession'in navigator){state.mediaHandlers.forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(_){}});try{navigator.mediaSession.playbackState='none'}catch(_){}}
- state.mediaHandlers=[];if(state.audioContext){try{await state.audioContext.close()}catch(_){}state.audioContext=null}$('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';$('hid-connect').disabled=!window.isSecureContext||!navigator.hid;
+ state.mediaHandlers=[];if(audioContext){try{await audioContext.close()}catch(_){}audioContext=null}$('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';$('hid-connect').disabled=!window.isSecureContext||!navigator.hid;
  addLog('System','Listening stopped','Captured events remain available to copy until the log is cleared.');
 }
 function buildExport(){

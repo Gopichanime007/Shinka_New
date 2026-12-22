@@ -243,7 +243,7 @@ async function stop(){
  if(!state.listening)return;
  state.listening=false;window.removeEventListener('keydown',keyboardHandler,true);
  await disconnectHid();
- if('mediaSession'in navigator){state.mediaHandlers.forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(_){}});try{navigator.mediaSession.playbackState='none'}catch(_){}}
+ if('mediaSession'in navigator){state.mediaHandlers.forEach(action=>{try{navigator.mediaSession.setActionHandler(action,null)}catch(_){}});try{navigator.mediaSession.playbackState='none'}catch(_){}}
  state.mediaHandlers=[];if(audioContext){try{await audioContext.close()}catch(_){}audioContext=null}$('start').disabled=false;$('stop').disabled=true;$('dot').classList.remove('live');$('status').textContent='Not listening';$('hid-connect').disabled=!window.isSecureContext||!navigator.hid;
  addLog('System','Listening stopped','Captured events remain available to copy until the log is cleared.');
 }

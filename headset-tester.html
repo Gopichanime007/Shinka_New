@@ -14,7 +14,7 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.pills span{padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px}.note{color:var(--muted);font-size:12px;margin:12px 0 0}.note strong{color:var(--text)}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.section-head h2,.card h2{font-size:16px;margin:0}.subhead{font-size:12px;color:var(--muted);margin:4px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}.keycard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-width:0}.keycard strong{display:block;font-size:13px}.keycard small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.keycard .last{margin-top:10px;color:var(--accent);font-size:12px;overflow-wrap:anywhere}.keycard.detected{border-color:#36c98288}.keycard.detected .last{color:var(--green)}
-.log{display:grid;gap:7px;margin-top:13px;max-height:440px;overflow:auto}.event{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.event time{color:var(--muted);font-variant-numeric:tabular-nums}.event strong{display:block;overflow-wrap:anywhere}.event .detail{display:block;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere;margin-top:4px}.tag{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center}
+.log{display:grid;gap:7px;margin-top:13px;max-height:440px;overflow:auto}.event{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12px}.event time{color:var(--muted);font-variant-numeric:tabular-nums}.event strong{display:block;overflow-wrap:anywhere}.event .detail{display:block;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.65;margin-top:7px;max-width:100%}.tag{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:13px}.stat{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
 .descriptor{display:grid;gap:8px}.descriptor-row{padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;font-size:12px;overflow-wrap:anywhere}.descriptor-row b{color:var(--text)}.descriptor-row code{color:var(--accent);font-size:11px}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#eab84d12;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}
 @media(max-width:620px){main{margin-top:22px}.card{padding:15px}.event{grid-template-columns:1fr;gap:3px}.event .tag{grid-column:1}.section-head{align-items:flex-start;flex-wrap:wrap}}
@@ -78,7 +78,7 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 const $=id=>document.getElementById(id);
 const log=$('log'),capabilities=$('capabilities');
 let audioContext=null;
-const state={listening:false,device:null,events:[],reports:new Map(),controls:new Map(),descriptor:[],mediaHandlers:[],audioContext:null,keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
+const state={listening:false,device:null,deviceInfo:null,events:[],reports:new Map(),controls:new Map(),descriptor:[],mediaHandlers:[],audioContext:null,keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
 const consumerNames={0x00b5:'Scan Next Track',0x00b6:'Scan Previous Track',0x00b7:'Stop',0x00cd:'Play / Pause',0x00e2:'Mute',0x00e9:'Volume Up',0x00ea:'Volume Down',0x0183:'AL Consumer Control Configuration',0x018a:'AL Email Reader',0x0192:'AL Calculator'};
 const telephonyNames={0x0020:'Hook Switch',0x002f:'Phone Mute',0x0021:'Flash',0x0024:'Redial',0x0025:'Transfer',0x0026:'Drop'};
 const keyNames={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
@@ -186,8 +186,17 @@ function onHidReport(event){
  state.reports.set(id,report);state.reportCount++;if(changed&&previous)state.changeCount++;
  const interpretation=identifyReport(id,bytes,changed);
  renderReport(id,report);updateStats();
- addLog('WebHID','HID input report · '+(state.device.productName||'Selected device')+' · report '+id,
-  'Length: '+bytes.length+' byte(s) | '+($('show-hid-bytes').checked?('HEX: '+(hexData||'(empty)')+' | DEC: '+Array.from(bytes).join(', ')+' | BINARY: '+Array.from(bytes,b=>b.toString(2).padStart(8,'0')).join(' ')):'payload hidden (enable Show raw HID report bytes)')+' | '+interpretation,
+ const readableDetail=[
+  'Device: '+(state.device.productName||'Selected device'),
+  'Report ID: '+id,
+  'Payload length: '+bytes.length+' byte(s)',
+  $('show-hid-bytes').checked?'HEX: '+(hexData||'(empty)'):'Raw bytes: hidden (enable the raw-byte checkbox)',
+  $('show-hid-bytes').checked?'DECIMAL: '+Array.from(bytes).join('  '):'',
+  $('show-hid-bytes').checked?'BINARY: '+Array.from(bytes,b=>b.toString(2).padStart(8,'0')).join('  '):'',
+  'Payload changed: '+(changed?'Yes':'No'),
+  'Interpretation: '+interpretation
+ ].filter(Boolean).join('\\n');
+ addLog('WebHID','HID input report · report '+id,readableDetail,
   {reportId:id,bytes:Array.from(bytes),hex:hexData,changed});
 }
 function keyboardHandler(event){
@@ -212,7 +221,7 @@ async function connectHid(){
  try{
   const devices=await navigator.hid.requestDevice({filters:[]});
   if(!devices.length){setStatus('No device selected.');return}
-  const device=devices[0];await device.open();state.device=device;
+  const device=devices[0];await device.open();state.device=device;state.deviceInfo={productName:device.productName||'Unknown device',vendorId:device.vendorId,productId:device.productId};
   device.addEventListener('inputreport',onHidReport);
   state.disconnectHandler=e=>{if(e.device!==device)return;device.removeEventListener('inputreport',onHidReport);state.device=null;$('hid-disconnect').disabled=true;$('hid-connect').disabled=false;$('descriptor-state').textContent='Disconnected';setStatus('The HID device disconnected.');addLog('System','HID device disconnected',device.productName||'Selected device')};
   navigator.hid.addEventListener('disconnect',state.disconnectHandler);
@@ -262,8 +271,8 @@ function buildExport(){
   'Session started: '+(state.startedAt?.toISOString()||'not started'),
   'Listening now: '+state.listening,
   'Device connected now: '+!!device,
-  'Device: '+(device?.productName||$('hid-status').textContent),
-  'Vendor ID: '+(device?hex(device.vendorId):'unknown')+' | Product ID: '+(device?hex(device.productId):'unknown'),
+  'Device: '+(state.deviceInfo?.productName||$('hid-status').textContent),
+  'Vendor ID: '+(state.deviceInfo?hex(state.deviceInfo.vendorId):'unknown')+' | Product ID: '+(state.deviceInfo?hex(state.deviceInfo.productId):'unknown'),
   '',
   'STATISTICS',
   'HID reports received: '+state.reportCount,

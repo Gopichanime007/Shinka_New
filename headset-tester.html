@@ -213,8 +213,6 @@ async function connectHid(){
   if(!devices.length){setStatus('No device selected.');return}
   const device=devices[0];await device.open();state.device=device;
   device.addEventListener('inputreport',onHidReport);
-  device.addEventListener('inputreport',()=>{},false);
-  device.addEventListener('inputreport',onHidReport);
   state.disconnectHandler=e=>{if(e.device!==device)return;device.removeEventListener('inputreport',onHidReport);state.device=null;$('hid-disconnect').disabled=true;$('hid-connect').disabled=false;$('descriptor-state').textContent='Disconnected';setStatus('The HID device disconnected.');addLog('System','HID device disconnected',device.productName||'Selected device')};
   navigator.hid.addEventListener('disconnect',state.disconnectHandler);
   $('hid-connect').disabled=true;$('hid-disconnect').disabled=false;

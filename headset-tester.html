@@ -48,7 +48,7 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 
   <section class="card">
     <div class="section-head"><h2>Detected controls</h2><span class="tag" id="control-count">0 controls identified</span></div>
-    <p class="subhead">Names are shown only when the HID descriptor or a browser event identifies them. Otherwise, the control stays visible as an unidentified report.</p>
+    <p class="subhead">Recognised Consumer Control and Telephony usages are decoded into button names with PRESSED and RELEASED events. Vendor-specific reports remain marked Unknown.</p>
     <div class="grid" id="controls-grid"><div class="empty">Connect the headset and press its buttons. Observed controls will appear here.</div></div>
   </section>
 
@@ -78,7 +78,7 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:8px 0}.intro{color:var
 const $=id=>document.getElementById(id);
 const log=$('log'),capabilities=$('capabilities');
 let audioContext=null;
-const state={listening:false,device:null,deviceInfo:null,events:[],reports:new Map(),controls:new Map(),descriptor:[],mediaHandlers:[],audioContext:null,keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
+const state={listening:false,device:null,deviceInfo:null,events:[],reports:new Map(),controls:new Map(),activeControls:new Map(),descriptor:[],mediaHandlers:[],audioContext:null,keyboardCount:0,reportCount:0,changeCount:0,unknownCount:0,startedAt:null};
 const consumerNames={0x00b5:'Scan Next Track',0x00b6:'Scan Previous Track',0x00b7:'Stop',0x00cd:'Play / Pause',0x00e2:'Mute',0x00e9:'Volume Up',0x00ea:'Volume Down',0x0183:'AL Consumer Control Configuration',0x018a:'AL Email Reader',0x0192:'AL Calculator'};
 const telephonyNames={0x0020:'Hook Switch',0x002f:'Phone Mute',0x0021:'Flash',0x0024:'Redial',0x0025:'Transfer',0x0026:'Drop'};
 const keyNames={AudioVolumeUp:'Volume Up',AudioVolumeDown:'Volume Down',AudioVolumeMute:'Mute',MediaPlayPause:'Play / Pause',MediaPlay:'Play',MediaPause:'Pause',MediaStop:'Stop',MediaTrackNext:'Next Track',MediaTrackPrevious:'Previous Track'};
@@ -166,16 +166,55 @@ function renderReport(id,r){
  const status=document.createElement('small');status.textContent='State: '+(r.changed?'payload changed':'same payload as previous report');
  el.append(name,meta,last,prior,status);
 }
-function identifyReport(id,bytes,changed){
- const matches=(state.descriptorUsages||[]).filter(u=>u.reportId===id);
- if(matches.length){
-  matches.forEach(u=>upsertControl(u.name,'Possible control · '+u.name,id,'HID descriptor',changed?'Report payload changed: '+bytesHex(bytes):'Report received: '+bytesHex(bytes)));
-  return matches.map(u=>u.name).join(', ');
+function readBits(bytes,offset,size){
+ let value=0;
+ for(let bit=0;bit<size&&bit<32;bit++){
+  const absolute=offset+bit,byteIndex=Math.floor(absolute/8),bitIndex=absolute%8;
+  if(byteIndex<bytes.length&&((bytes[byteIndex]>>bitIndex)&1))value+=(2**bit);
  }
+ return value;
+}
+function decodeHidControls(id,bytes){
+ const active=[];let bitOffset=0;
+ function walk(collection){
+  for(const report of (collection.inputReports||[])){
+   if(report.reportId!==id)continue;
+   for(const item of (report.items||[])){
+    const size=Number(item.reportSize)||0,count=Number(item.reportCount)||0;
+    const page=Number(item.usagePage??collection.usagePage??0),usages=item.usages||[];
+    if(size>0&&count>0){
+     for(let index=0;index<count;index++){
+      const value=readBits(bytes,bitOffset+index*size,size);if(value===0)continue;
+      let usage;
+      if(item.isArray)usage=value;
+      else usage=usages[index]??(item.usageMinimum!==undefined?Number(item.usageMinimum)+index:usages[0]);
+      if(usage===undefined)continue;
+      if(page===0x0c||page===0x0b)active.push({name:usageLabel(page,Number(usage)),usage:Number(usage),page,reportId:id,value});
+     }
+     bitOffset+=size*count;
+    }
+   }
+  }
+  for(const child of (collection.children||[]))walk(child);
+ }
+ (state.device?.collections||[]).forEach(walk);
+ return [...new Map(active.map(x=>[x.name,x])).values()];
+}
+function identifyReport(id,bytes,changed){
+ const decoded=decodeHidControls(id,bytes),current=new Set(decoded.map(x=>x.name));
+ const previous=state.activeControls.get(id)||new Set(),transitions=[];
+ for(const name of current)if(!previous.has(name))transitions.push({name,state:'PRESSED'});
+ for(const name of previous)if(!current.has(name))transitions.push({name,state:'RELEASED'});
+ state.activeControls.set(id,current);
+ transitions.forEach(t=>{
+  upsertControl('HID: '+t.name,t.name,id,'Decoded HID usage',t.state);
+  addLog('Button',t.name+' · '+t.state,'Identified from HID descriptor usage. Report ID: '+id+' | Raw payload: '+bytesHex(bytes));
+ });
+ if(decoded.length)return decoded.map(x=>x.name+(transitions.some(t=>t.name===x.name&&t.state==='PRESSED')?' (PRESSED)':'')).join(', ');
  const key='Unknown HID report #'+id;
- if(!state.controls.has(key)){state.unknownCount++;upsertControl(key,'Unmapped HID report #'+id,id,'Raw HID report','Payload: '+bytesHex(bytes))}
- else upsertControl(key,'Unmapped HID report #'+id,id,'Raw HID report','Payload: '+bytesHex(bytes));
- return 'Unmapped report';
+ if(!state.controls.has(key)){state.unknownCount++;upsertControl(key,'Unknown button / HID report #'+id,id,'Unmapped HID report','Received payload: '+bytesHex(bytes))}
+ else upsertControl(key,'Unknown button / HID report #'+id,id,'Unmapped HID report','Received payload: '+bytesHex(bytes));
+ return 'Unknown button / report. Raw payload retained for mapping.';
 }
 function onHidReport(event){
  if(!state.listening||!state.device||event.device!==state.device)return;
@@ -194,7 +233,7 @@ function onHidReport(event){
   $('show-hid-bytes').checked?'DECIMAL: '+Array.from(bytes).join('  '):'',
   $('show-hid-bytes').checked?'BINARY: '+Array.from(bytes,b=>b.toString(2).padStart(8,'0')).join('  '):'',
   'Payload changed: '+(changed?'Yes':'No'),
-  'Interpretation: '+interpretation
+  'Button meaning: '+interpretation
  ].filter(Boolean).join('\\n');
  addLog('WebHID','HID input report · report '+id,readableDetail,
   {reportId:id,bytes:Array.from(bytes),hex:hexData,changed});
@@ -289,7 +328,7 @@ function buildExport(){
   'EVENTS ('+state.events.length+')',
   events||'(no events captured)',
   '',
-  'NOTE: HID report payloads are raw observations. A report is not assigned a physical button name unless the descriptor or browser event provides supporting information.'
+  'NOTE: Button names are decoded from HID descriptor usages. Vendor-specific reports remain Unknown until their format is identified.'
  ].join('\n');
 }
 async function copyLogs(){

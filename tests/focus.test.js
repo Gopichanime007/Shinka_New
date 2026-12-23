@@ -19,7 +19,7 @@ const timeLogs = [
 ];
 const ask = (q, t = tasks) => loadEngine().ShinkaAIAnalytics.answer(q, { tasks: t, projects, timeLogs, activities: [], timesheets: [], today: TODAY }).text;
 
-for (const q of ['What should I work on today?', 'what do I do first', "what's most important", 'where should I start', 'show my priorities']) {
+for (const q of ['What should I work on today?', 'what do I do first', "what's most important", 'where should I start', 'show my priorities', 'what I need to work on today', 'what do I need to work on today', 'what should I be working on today', 'what should I prioritize today', 'what needs my attention today']) {
   test('"' + q + '" gives the ranked focus list', () => {
     const text = ask(q);
     assert.match(text, /^Here is what I would focus on today:/);

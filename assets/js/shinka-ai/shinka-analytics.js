@@ -8,7 +8,7 @@ function topicHit(word,hay){const compound=word[0]==='~',base=compound?word.slic
 // "What should I work on today?" is answered from the same ranking the Daily Planner uses, not as a time summary.
 function focusQuestion(raw,data){
   const q=String(raw||'').toLowerCase();
-  if(!/\bwhat (?:should|do|can|shall) i (?:do|work on|focus on|start with|tackle)\b|\bwhat(?:'s| is) (?:next|most important|my priority|my focus)\b|\bwhere (?:should|do) i start\b|\bmy (?:top )?priorit(?:y|ies)\b|\bfocus first\b/.test(q))return null;
+  if(!/\bwhat\s+(?:(?:should|do|can|shall)\s+i|i\s+need\s+to|do\s+i\s+need\s+to)\s+(?:do|work on|be working on|focus on|start with|tackle|prioritize|prioritise)\b|\bwhat(?:'s| is) (?:next|most important|my priority|my focus)\b|\bwhat needs (?:my )?attention\b|\bwhere (?:should|do) i start\b|\bmy (?:top )?priorit(?:y|ies)\b|\bfocus first\b|\bwhich tasks? should i (?:prioritize|prioritise)\b/.test(q))return null;
   const ai=window.ShinkaAI&&window.ShinkaAI.analyze?window.ShinkaAI.analyze({tasks:data.tasks,projects:data.projects,timeLogs:data.timeLogs,today:data.today,profile:null,feedback:[]}):null;
   if(!ai||!ai.recommendations.length)return 'You have no active tasks to rank right now.';
   const byId=new Map(data.tasks.map(t=>[t.id,t])),names=new Map(data.projects.map(p=>[p.id,p.name]));

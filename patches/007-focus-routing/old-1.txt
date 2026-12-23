@@ -1,0 +1,1 @@
+if(!/\bwhat (?:should|do|can|shall) i (?:do|work on|focus on|start with|tackle)\b|\bwhat(?:'s| is) (?:next|most important|my priority|my focus)\b|\bwhere (?:should|do) i start\b|\bmy (?:top )?priorit(?:y|ies)\b|\bfocus first\b/.test(q))return null;

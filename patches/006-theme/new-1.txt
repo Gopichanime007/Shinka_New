@@ -1,2 +1,0 @@
-<link rel="stylesheet" href="assets/css/shinka-panel.css">
-<link rel="stylesheet" href="assets/css/shinka-theme.css">

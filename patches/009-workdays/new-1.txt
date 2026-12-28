@@ -1,0 +1,1 @@
+function workDayAge(key,today){if(!key)return 999;const b=new Date(today+'T12:00:00').getTime();let n=0;for(const d=new Date(key+'T12:00:00');d.getTime()<b;){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)n++}return n}function analyze(tasks,timeLogs,today){

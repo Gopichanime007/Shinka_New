@@ -1,0 +1,1 @@
+{date:key,age:dayAge(key,today),workAge:workDayAge(key,today),stamp,log}

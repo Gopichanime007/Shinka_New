@@ -1,6 +1,7 @@
 name: Tests
 
 on:
+  workflow_dispatch:
   push:
     branches: ["development"]
   pull_request:
@@ -11,6 +12,9 @@ env:
 
 jobs:
   node-tests:
+    # A commit that carries a patch is checked by the "Apply edits" workflow, which applies the patch and then runs every test.
+    # Running Tests on the staging commit would test the code before the patch is applied and report a false failure.
+    if: ${{ github.event_name != 'push' || !contains(join(github.event.head_commit.added, ','), 'patches/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

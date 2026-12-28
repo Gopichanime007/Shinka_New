@@ -26,7 +26,7 @@ test('priority.score: idle penalty applies only to long-idle, non-urgent, previo
 test('priority.score: momentum is a gradient, not a cliff', () => {
   const e = loadEngine();
   const s = (age) => e.ShinkaAIPriority.score(task({ no: 'M', status: 'In Progress' }), act(age), TODAY).score;
-  assert.ok(s(0) > s(1) && s(1) > s(2) && s(3) === s(2) && s(3) > s(4) && s(7) === s(4) && s(7) > s(8));
+  assert.ok(s(0) > s(1) && s(1) > s(2) && s(3) === s(2) && s(3) > s(4) && s(5) === s(4) && s(5) > s(6));   // tiers: 0, 1, up to 3, up to 5 working days
 });
 
 test('ranking: urgent work first, then recent work, long-idle work last', () => {

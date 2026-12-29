@@ -2,7 +2,7 @@ name: Deploy Shinka to GitHub Pages
 
 on:
   push:
-    branches: ["development"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:

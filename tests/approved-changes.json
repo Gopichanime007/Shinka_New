@@ -62,5 +62,9 @@
   {
     "id": "analytics:15:progress report for payment retry handling",
     "reason": "Phase 2.2: the word report is no longer part of the topic"
+  },
+  {
+    "id": "command:12:hello",
+    "reason": "Conversational intent: greetings receive a greeting instead of the generic unsupported-intent fallback"
   }
 ]

@@ -1,0 +1,2 @@
+    <button data-page="file-image-toolbox"><span class="ico">▧</span>File &amp; Image Toolbox</button>
+    <button type="button" onclick="window.location.href='headset-tester.html'"><span class="ico">🎧</span>Headset Button Tester</button>

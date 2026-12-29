@@ -1,0 +1,1 @@
+const worked=activity.age<999,wa=activity.workAge===undefined?activity.age:activity.workAge,recent=!worked?0:wa===0?18:wa===1?10:wa<=3?6:wa<=5?3:0,

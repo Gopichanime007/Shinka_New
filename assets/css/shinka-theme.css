@@ -1,0 +1,28 @@
+/* Sharper dark theme: brighter secondary text, visible borders, clearer cards, readable small text.
+   Loaded after the other stylesheets. Dark theme only; the light theme and the accent colour setting are untouched.
+   To undo, delete the <link> to this file in index.html. */
+html:not([data-theme="light"]):not([data-theme="system"]){
+  --text:#f6f8fd;
+  --muted:#b9c2d8;
+  --line:#4a5373;
+  --line-raised:#5d678d;
+  --panel:#1a2030;
+  --panel2:#252d45;
+  --surface:#1a2030;
+  --surface-2:#242c46;
+}
+html:not([data-theme="light"]):not([data-theme="system"]) .metric,
+html:not([data-theme="light"]):not([data-theme="system"]) .panel{background:linear-gradient(150deg,#222a40,#192032);border-color:var(--line)}
+html:not([data-theme="light"]):not([data-theme="system"]) aside{background:#121624f2}
+html:not([data-theme="light"]):not([data-theme="system"]) .planner-task{background:var(--surface-2);border-color:var(--line)}
+html:not([data-theme="light"]):not([data-theme="system"]) .planner-metrics>div{background:var(--surface-2);border-color:var(--line)}
+/* Small text was 9 to 10px. Raise it to a readable size. */
+.planner-section-head h3{font-size:14px}
+.planner-section-head p,.planner-task-next,.planner-empty,.planner-suggestions-note,.planner-carry span,.planner-done-list>div{font-size:12px}
+.planner-task-kicker,.planner-task-foot,.planner-estimate,.planner-count{font-size:11px}
+.planner-task-title{font-size:14px}
+.planner-metrics span{font-size:12px}
+.planner-carry strong,.planner-carry button{font-size:12px}
+.shinka-ai-action-grid small,.shinka-ai-feedback button,.shinka-ai-live,.shinka-ai-window-metrics span{font-size:11px}
+.shinka-ai-action-grid strong,.shinka-ai-action-buttons button,.shinka-ai-chat-form input{font-size:12px}
+.row-foot,.detail-cell small,.event-time{font-size:11px}

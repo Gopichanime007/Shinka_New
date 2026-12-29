@@ -1,0 +1,1 @@
+function answer(raw,{tasks=[],projects=[],timeLogs=[],activities=[],timesheets=[],today}={}){const focusText=focusQuestion(raw,{tasks,projects,timeLogs,today});if(focusText)return{text:focusText};

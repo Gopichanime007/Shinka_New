@@ -1,0 +1,1 @@
+const hay=norm([act.title,act.details].join(' ')).replace(/\binvoicing\b/g,'invoice');const hits=topic.filter(w=>hay.includes(w));

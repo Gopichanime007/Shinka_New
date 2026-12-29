@@ -1,0 +1,23 @@
+/* Shinka AI panel: a docked, conversation-first workspace. Loaded after app.css, so these rules win. */
+.shinka-ai-orb-wrap:has(.shinka-ai-popover:not(.hidden)) .shinka-ai-orb{display:none}
+.shinka-ai-popover{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:1250;display:flex;flex-direction:column;width:min(440px,100vw);height:100dvh;max-height:none;padding:0;overflow:hidden;border-width:0 0 0 1px;border-radius:0;box-shadow:-18px 0 48px rgba(0,0,0,.35)}
+.shinka-ai-popover.hidden{display:none}
+.shinka-ai-popover>*{flex:none}
+/* The Daily Planner on the dashboard is the one place plans and recommendations appear, so the panel does not repeat them. */
+.shinka-ai-window-insight,.shinka-ai-window-metrics,.shinka-ai-window-label,.shinka-ai-task-list{display:none}
+.shinka-ai-window-head{padding:16px 18px;border-bottom:1px solid var(--line)}
+.shinka-ai-window-head small{font-size:11px}
+.shinka-ai-close{display:grid;place-items:center;width:34px;height:34px;padding:0 0 2px;border-radius:50%;font-size:22px;line-height:1}
+.shinka-ai-chat-head{margin:0;padding:10px 18px;border-top:0;border-bottom:1px solid var(--line)}
+.shinka-ai-chat-head strong,.shinka-ai-chat-head button{font-size:11px}
+.shinka-ai-chat-messages{flex:1 1 auto;min-height:0;max-height:none;align-content:start;gap:10px;padding:14px 18px;overflow-y:auto}
+.shinka-ai-message span{max-width:92%;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.shinka-ai-message.is-collapsed span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
+.shinka-ai-more{justify-self:start;margin:-4px 0 0 2px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--muted);font-size:11px;cursor:pointer}
+.shinka-ai-chat-empty{margin:14px 18px;font-size:12px}
+.shinka-ai-popover .shinka-ai-action-preview{margin:0 18px 8px;max-height:40vh;overflow:auto}
+.shinka-ai-popover form.shinka-ai-chat-form{margin:0;padding:12px 18px;border-top:1px solid var(--line)}
+.shinka-ai-chat-form input{font-size:14px}
+.shinka-ai-window-foot{margin:0;padding:0 18px 14px;font-size:11px}
+@media(min-width:1180px){body:has(.shinka-ai-popover:not(.hidden)) .app{padding-right:440px}}
+@media(max-width:560px){.shinka-ai-popover{width:100vw}}

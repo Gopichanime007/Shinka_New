@@ -1,0 +1,1 @@
+if(/\b(?:focus|priorit(?:y|ies)|what (?:i need to|do i need to|should i|do i|can i|shall i) (?:do|work on|be working on|focus on|start with|tackle|prioritize|prioritise)|what(?:'s| is) (?:next|most important|my priority|my focus)|what needs (?:my )?attention|where (?:should|do) i start|recommend.*today)\b/.test(input.toLowerCase())){

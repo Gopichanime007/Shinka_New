@@ -1,0 +1,1 @@
+norm(t.title).split(' ').length>=3&&q.includes(norm(t.title))

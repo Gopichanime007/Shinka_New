@@ -1,0 +1,1 @@
+const topic=norm(raw).replace(/\binvoicing\b/g,'invoice').split(' ').filter(w=>w&&!stop.has(w)&&w.length>1);

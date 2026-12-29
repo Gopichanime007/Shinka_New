@@ -1,0 +1,1 @@
+{"message":"docs: smoke test of the edit runner","edits":[{"file":"tests/README.md","old":"old-1.txt","new":"new-1.txt"}]}

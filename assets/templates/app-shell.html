@@ -1,0 +1,26 @@
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">S</div><div><strong>Shinka</strong><small>Development Work Hub</small></div></div>
+  <div><div class="nav-title">Workspace</div><nav class="nav" id="nav">
+    <button class="active" data-page="dashboard"><span class="ico">◫</span>Dashboard</button>
+    <button data-page="tasks"><span class="ico">▤</span>Tasks</button>
+    <button data-page="history"><span class="ico">◷</span>History</button>
+    <button data-page="tracker"><span class="ico">◴</span>Time Tracker</button>
+    <button data-page="projects"><span class="ico">▦</span>Projects</button>
+    <button data-page="assignees"><span class="ico">♙</span>Assignees</button>
+    <button data-page="timesheets"><span class="ico">▤</span>Timesheet Tracker</button>
+    <button data-page="sync-data"><span class="ico">⇄</span>Sync Data</button>
+    <button data-page="json-converter"><span class="ico">{ }</span>JSON Converter</button>
+    <button data-page="al-json-generator"><span class="ico">AL</span>AL API → Raw JSON</button>
+    <button data-page="file-image-toolbox"><span class="ico">▧</span>File &amp; Image Toolbox</button>
+    <button type="button" onclick="window.location.href='headset-tester.html'"><span class="ico">🎧</span>Headset Button Tester</button>
+  </nav></div>
+  <div class="side-bottom"><strong>Local-first workspace</strong><p>Your work records stay in this browser. Use the top-right menu for profile and settings.</p></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">WORKSPACE OVERVIEW</div><h1 id="pageTitle">Good work starts with clarity.</h1><div class="muted tiny" id="pageSubtitle">Your projects, priorities, and progress in one place.</div></div><div class="top-actions" id="topActions"></div></header>
+  <div id="appContent"></div>
+</main>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">

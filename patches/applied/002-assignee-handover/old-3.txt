@@ -1,0 +1,1 @@
+if(change.field==='projectId'){from=(await getProject(from))?.name||'None';to=(await getProject(to))?.name||'None'}

@@ -1,0 +1,2 @@
+    observer = new MutationObserver(() => enhance());
+    enhance();

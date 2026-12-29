@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121b">
+<title>Headset Button Tester · Shinka</title>
+<link rel="stylesheet" href="assets/css/headset-tester.css">
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">Shinka · Standalone utility</div><a class="back" href="index.html">← Back to Shinka</a></div>
+  <h1>Headset Button Tester</h1>
+  <p class="intro">Inspect browser-visible keyboard, media-session and USB HID input. The HID inspector records every input report exposed by the selected device, shows byte-level changes, and keeps unknown reports visible for diagnosis.</p>
+
+  <section class="card">
+    <div class="controls">
+      <button class="btn primary" id="start" type="button">Start listening</button>
+      <button class="btn" id="stop" type="button" disabled>Stop</button>
+      <button class="btn" id="hid-connect" type="button" disabled>Connect USB HID headset</button>
+      <button class="btn" id="hid-disconnect" type="button" disabled>Disconnect HID</button>
+      <span class="status"><span class="dot" id="dot"></span><span id="status">Not listening</span></span>
+    </div>
+    <div class="pills" id="capabilities"><span id="hid-capability">WebHID: checking support</span></div>
+    <p class="note" id="hid-status" role="status">USB HID access is optional. Start listening, then choose your headset explicitly in the browser dialog.</p>
+    <label class="note" style="display:block"><input id="show-hid-bytes" type="checkbox" checked> Show raw HID report bytes in the live log.</label>
+    <div class="stats">
+      <div class="stat"><b id="stat-reports">0</b><span>HID reports received</span></div>
+      <div class="stat"><b id="stat-ids">0</b><span>Report IDs seen</span></div>
+      <div class="stat"><b id="stat-changes">0</b><span>Report changes</span></div>
+      <div class="stat"><b id="stat-unknown">0</b><span>Unmapped reports</span></div>
+    </div>
+    <p class="note">Keep this tab open while testing. Press and release each headset control several times. The report inspector below updates for every report ID, not only the three common media controls.</p>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Detected controls</h2><span class="tag" id="control-count">0 controls identified</span></div>
+    <p class="subhead">Recognised Consumer Control and Telephony usages are decoded into button names with PRESSED and RELEASED events. Vendor-specific reports remain marked Unknown.</p>
+    <div class="grid" id="controls-grid"><div class="empty">Connect the headset and press its buttons. Observed controls will appear here.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>HID report inspector</h2><span class="tag">Live device data</span></div>
+    <p class="subhead">One card per report ID. Last payload, byte changes and report frequency are shown separately so different buttons are easier to compare.</p>
+    <div class="grid" id="reports-grid"><div class="empty">No HID input reports received yet.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Device descriptor</h2><span class="tag" id="descriptor-state">Not connected</span></div>
+    <div class="descriptor" id="descriptor"><div class="empty">Connect a HID device to inspect its exposed collections and input usages.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Live event log</h2><div class="controls"><button class="btn primary" id="copy" type="button">Copy All Logs</button><button class="btn" id="clear" type="button">Clear log</button></div></div>
+    <p class="subhead" id="copy-status" role="status">Copy includes device details, descriptor usages, report statistics and the complete captured event list.</p>
+    <div class="log" id="log" aria-live="polite"><div class="empty" id="empty">No events received yet. Start listening and press a headset button.</div></div>
+  </section>
+
+  <p class="warning"><strong>Important:</strong> WebHID can capture every input report the browser exposes from the selected device, but it cannot guarantee that every physical button is exposed. Windows, Teams, device firmware, Bluetooth audio paths or vendor-specific interfaces may consume or hide controls before the browser receives them. Unknown reports are deliberately retained; raw byte patterns alone are not treated as confirmed button names.</p>
+</main>
+
+<script src="assets/js/headset-tester.js"></script>
+</body>
+</html>

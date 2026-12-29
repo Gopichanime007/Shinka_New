@@ -1,0 +1,42 @@
+name: Apply edits
+
+on:
+  push:
+    branches: ["development"]
+    paths: ["patches/*/manifest.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-edits
+  cancel-in-progress: false
+
+env:
+  TZ: UTC
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply pending edits
+        run: node tools/apply-edits.js "$RUNNER_TEMP/commit-message.txt"
+      - name: Syntax check
+        run: git ls-files 'assets/js/*.js' | xargs -n1 node --check
+      - name: Tests
+        run: npm test
+      - name: Commit and push
+        run: |
+          if [ ! -f "$RUNNER_TEMP/commit-message.txt" ]; then echo "Nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -F "$RUNNER_TEMP/commit-message.txt"
+          git push origin HEAD:development

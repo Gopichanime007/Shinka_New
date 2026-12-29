@@ -19,7 +19,7 @@ async function start(){
    'assets/js/file-image-toolbox.js',
    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
    'assets/js/daily-planner.js',
-   'assets/js/app.js?v=20261229-history-multiselect',
+   'assets/js/app.js?v=20261229-excel-assignee-sync',
    'assets/js/shinka-panel.js'
   ])await loadScript(src);
  }catch(error){

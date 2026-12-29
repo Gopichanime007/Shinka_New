@@ -14,9 +14,9 @@ test('History Extract TimeSheet exports a real XLSX workbook', () => {
   assert.ok(app.includes("case'extract-timesheet':await extractTimesheetXlsx();break;"));
 });
 
-test('History timesheet workbook contains billable and non-billable columns', () => {
-  assert.ok(app.includes("const headers=['ProjectName','TaskID','Time Spent (Hours)','Task Description','Billable','NonBillable']"));
-  assert.ok(app.includes("r.taskDescription,'',''"));
+test('History timesheet workbook contains blank Status, Billable and NonBillable columns', () => {
+  assert.ok(app.includes("const headers=['ProjectName','TaskID','Time Spent (Hours)','Task Description','Status','Billable','NonBillable']"));
+  assert.ok(app.includes("r.taskDescription,'','',''"));
 });
 
 test('History timesheet workbook preserves active History filters and consolidates time per ticket', () => {

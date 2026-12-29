@@ -23,3 +23,13 @@ test('Completion requires final progress and a positive time entry', () => {
   assert.ok(app.includes(`if(!d.workDate)throw new Error('Choose a work date`));
   assert.ok(app.includes(`t.status='Completed';t.codeStatus='Pushed to Git';t.releaseStage='Production Deployed'`));
 });
+
+test('History filters support multiple values and assignees', () => {
+  assert.ok(app.includes("historyMultiFilter('assigneeFilter','All assignees'"));
+  assert.ok(app.includes('data-history-filter="'+id+'"'));
+  assert.ok(app.includes('statuses.includes(t.status)'));
+  assert.ok(app.includes('priorities.includes(t.priority)'));
+  assert.ok(app.includes('projectIds.includes(t.projectId)'));
+  assert.ok(app.includes('assigneeIds.includes(t.assigneeId)'));
+  assert.ok(app.includes("selectedFilterValues('assigneeFilter')"));
+});

@@ -751,10 +751,10 @@ async function extractTimesheetXlsx(){
   else grouped.set(key,{projectName,ticketId,seconds,taskDescription:description});
  }
  const entries=[...grouped.values()].sort((a,b)=>a.projectName.localeCompare(b.projectName)||a.ticketId.localeCompare(b.ticketId,undefined,{numeric:true}));
- const headers=['ProjectName','TaskID','Time Spent (Hours)','Task Description','Billable','NonBillable'];
- const rows=[headers,...entries.map(r=>[r.projectName,r.ticketId,Number((r.seconds/3600).toFixed(2)),r.taskDescription,'',''])];
+ const headers=['ProjectName','TaskID','Time Spent (Hours)','Task Description','Status','Billable','NonBillable'];
+ const rows=[headers,...entries.map(r=>[r.projectName,r.ticketId,Number((r.seconds/3600).toFixed(2)),r.taskDescription,'','',''])];
  const ws=XLSX.utils.aoa_to_sheet(rows);
- ws['!cols']=[{wch:24},{wch:18},{wch:20},{wch:58},{wch:16},{wch:16}];
+ ws['!cols']=[{wch:24},{wch:18},{wch:20},{wch:58},{wch:18},{wch:16},{wch:16}];
  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,rows.length-1),c:headers.length-1}})};
  for(let row=1;row<rows.length;row++){const cell=ws[XLSX.utils.encode_cell({r:row,c:2})];if(cell)cell.z='0.00';}
  const wb=XLSX.utils.book_new();

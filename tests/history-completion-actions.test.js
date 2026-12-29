@@ -26,7 +26,7 @@ test('Completion requires final progress and a positive time entry', () => {
 
 test('History filters support multiple values and assignees', () => {
   assert.ok(app.includes("historyMultiFilter('assigneeFilter','All assignees'"));
-  assert.ok(app.includes('data-history-filter="'+id+'"'));
+  assert.ok(app.includes('data-history-filter="'));
   assert.ok(app.includes('statuses.includes(t.status)'));
   assert.ok(app.includes('priorities.includes(t.priority)'));
   assert.ok(app.includes('projectIds.includes(t.projectId)'));

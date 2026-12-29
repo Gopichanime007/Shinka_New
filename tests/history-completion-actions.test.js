@@ -6,7 +6,8 @@ const path = require('node:path');
 const app = fs.readFileSync(path.join(__dirname, '..', 'assets/js/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '..', 'assets/css/app.css'), 'utf8');
 test('History cards expose reversible completion actions', () => {
-  assert.ok(app.includes(`t.status==='Completed'?'<button class="task-card-action task-card-reopen" data-action="reopen-task" data-id="'+esc(t.id)`));
+  assert.ok(app.includes("isCompleted=String(t.status||'').trim().toLowerCase()==='completed'"));
+  assert.ok(app.includes(`data-action="reopen-task" data-id="'+esc(t.id)`));
   assert.ok(app.includes(`data-action="complete-task" data-id="'+esc(t.id)`));
   assert.ok(app.includes(`case'reopen-task':currentTaskId=b.dataset.id||currentTaskId;await markComplete(true);break;`));
   assert.ok(css.includes('.history-task-card .task-card-action.task-card-reopen'));

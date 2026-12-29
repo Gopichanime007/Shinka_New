@@ -671,3 +671,7 @@ html[data-theme="light"] .nav button.active,html[data-theme="light"] .subtabs bu
 .history-task-card .task-card-action.task-card-complete:hover{background:rgba(56,189,145,.1)!important;color:#a1f0cb!important}
 html[data-theme=light] .history-task-card .task-card-action.task-card-complete{color:#187b59}
 @media(max-width:760px){.history-task-card .task-card-actions{justify-content:flex-start;flex-wrap:wrap}.history-task-card .task-card-action{padding:5px 7px!important}}
+
+.history-task-card .task-card-action.task-card-reopen{color:#e9bd70;border-left:1px solid rgba(143,153,177,.24)!important}
+.history-task-card .task-card-action.task-card-reopen:hover{background:rgba(233,189,112,.1)!important;color:#ffe0a5!important}
+html[data-theme=light] .history-task-card .task-card-action.task-card-reopen{color:#93600d}
